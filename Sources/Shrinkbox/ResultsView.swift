@@ -238,7 +238,7 @@ private struct CloseButton: View {
         }
         .buttonStyle(.plain).foregroundStyle(CardStyle.dim)
         .opacity(visible || item.isBusy ? 1 : 0.35)
-        .help(item.isBusy ? L("Stop") : L("Dismiss"))
+        .tip(item.isBusy ? L("Stop") : L("Dismiss"))
     }
 }
 
@@ -294,7 +294,7 @@ struct RoundIcon: View {
             .scaleEffect(hover ? 1.08 : 1)
             .animation(.easeOut(duration: 0.12), value: hover)
             .onHover { hover = $0 }
-            .help(Prefs.bool("hideFloatingResultTooltips") ? "" : tip)
+            .tip(tip)
     }
 }
 
@@ -335,7 +335,7 @@ struct FormatMenu: View {
             Menu {
                 ForEach(options, id: \.self) { o in Button(o.uppercased()) { model.convert(item, to: o) } }
             } label: { chip(ext, tint: item.kind.tint) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(L("Change the format"))
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tip(L("Change the format"))
         }
     }
 
