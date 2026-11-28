@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ClipboardWatcher.shared.start()
         applyMenuBarIcon()
         applyDockIcon()
+        PointerCursor.allowInBackground()
         registerHotkeys()
         setupDragMonitors()
         NotificationCenter.default.addObserver(forName: .settingsChanged, object: nil, queue: .main) { n in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.applyMenuBarIcon(); (NSApp.delegate as? AppDelegate)?.applyDockIcon(); if (n.object as? String) == "triggerKeys" { ResultKeys.shared.reload() } } }

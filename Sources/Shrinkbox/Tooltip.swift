@@ -27,6 +27,7 @@ enum TipWindow {
         panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
         panel.contentView?.frame = NSRect(origin: .zero, size: size)
         panel.orderFrontRegardless()
+        hideOnClick()
         // A tip must not stay when the pointer leaves without a hover event, after a click for instance.
         hideTask?.cancel()
         hideTask = Task { @MainActor in
@@ -38,6 +39,16 @@ enum TipWindow {
     static func hide() {
         hideTask?.cancel()
         panel?.orderOut(nil)
+    }
+
+    /// A click opens a menu or runs an action: the tip is in the way by then.
+    private static var clickMonitor: Any?
+    static func hideOnClick() {
+        guard clickMonitor == nil else { return }
+        clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { e in
+            MainActor.assumeIsolated { hide() }
+            return e
+        }
     }
 
     private static func make() -> FloatingPanel {
@@ -79,4 +90,35 @@ private struct TipModifier: ViewModifier {
 extension View {
     /// A tooltip that works on the result cards. Hidden by the "Hide button tooltips" setting.
     func tip(_ text: String) -> some View { modifier(TipModifier(text: text)) }
+}
+
+/// The pointing hand over what can be clicked. An app that is not in front is not allowed to set the cursor, and
+/// the cards live in such an app: the connection is told that it may, through a symbol that is looked up at run
+/// time, so a system without it simply keeps the arrow.
+enum PointerCursor {
+    static func allowInBackground() {
+        typealias MainConnection = @convention(c) () -> Int32
+        typealias SetProperty = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+        guard let h = dlopen(nil, RTLD_NOW),
+              let a = dlsym(h, "CGSMainConnectionID"), let b = dlsym(h, "CGSSetConnectionProperty") else { return }
+        let connection = unsafeBitCast(a, to: MainConnection.self)()
+        _ = unsafeBitCast(b, to: SetProperty.self)(connection, connection, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
+    }
+}
+
+private struct PointerModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        // Continuous, so the hand is set again on every move: the system resets it when nothing in the window asks for it.
+        content.onContinuousHover { phase in
+            switch phase {
+            case .active: NSCursor.pointingHand.set()
+            case .ended: NSCursor.arrow.set()
+            }
+        }
+    }
+}
+
+extension View {
+    /// The pointing hand while the pointer is over this view.
+    func pointer() -> some View { modifier(PointerModifier()) }
 }

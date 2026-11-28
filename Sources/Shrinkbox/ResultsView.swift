@@ -238,7 +238,7 @@ private struct CloseButton: View {
         }
         .buttonStyle(.plain).foregroundStyle(CardStyle.dim)
         .opacity(visible || item.isBusy ? 1 : 0.35)
-        .tip(item.isBusy ? L("Stop") : L("Dismiss"))
+        .tip(item.isBusy ? L("Stop") : L("Dismiss")).pointer()
     }
 }
 
@@ -256,7 +256,7 @@ struct CompactRow: View {
             trailing
             Menu { ActionMenu(item: item) } label: {
                 Image(systemName: "ellipsis").font(.system(size: 11, weight: .bold)).frame(width: 20, height: 20).background(Color.white.opacity(hovering ? 0.14 : 0), in: Circle())
-            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tip(L("More")).pointer()
         }
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background(CardStyle.glass(Capsule()))
@@ -280,12 +280,10 @@ struct CompactRow: View {
     }
 }
 
-/// A round icon button that lights up under the pointer.
-struct RoundIcon: View {
+/// The look of a round icon button.
+struct RoundFace: View {
     let symbol: String
-    let tip: String
-
-    @State private var hover = false
+    let hover: Bool
 
     var body: some View {
         Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.white.opacity(hover ? 1 : 0.78))
@@ -293,8 +291,34 @@ struct RoundIcon: View {
             .background(Circle().fill(Color.white.opacity(hover ? 0.2 : 0.09)))
             .scaleEffect(hover ? 1.08 : 1)
             .animation(.easeOut(duration: 0.12), value: hover)
-            .onHover { hover = $0 }
-            .tip(tip)
+    }
+}
+
+/// A round icon button that lights up under the pointer, with its tooltip and the pointing hand.
+struct RoundIcon: View {
+    let symbol: String
+    let tip: String
+
+    @State private var hover = false
+
+    var body: some View {
+        RoundFace(symbol: symbol, hover: hover).onHover { hover = $0 }.tip(tip).pointer()
+    }
+}
+
+/// A round icon button that opens a menu. A menu draws its label itself and sends it no hover events, so the
+/// highlight, the tooltip and the pointing hand are set on the menu.
+struct RoundMenu<Items: View>: View {
+    let symbol: String
+    let tip: String
+    @ViewBuilder var items: () -> Items
+
+    @State private var hover = false
+
+    var body: some View {
+        Menu { items() } label: { RoundFace(symbol: symbol, hover: hover) }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .onHover { hover = $0 }.tip(tip).pointer()
     }
 }
 
@@ -307,7 +331,7 @@ struct ActionRow: View {
         HStack(spacing: 5) {
             ForEach(ids, id: \.self) { id in ActionButton(item: item, id: id) }
             Spacer(minLength: 0)
-            Menu { ActionMenu(item: item) } label: { RoundIcon(symbol: "ellipsis", tip: L("More")) }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            RoundMenu(symbol: "ellipsis", tip: L("More")) { ActionMenu(item: item) }
             if item.kind != .audio { FormatMenu(item: item) }
         }
     }
@@ -335,7 +359,7 @@ struct FormatMenu: View {
             Menu {
                 ForEach(options, id: \.self) { o in Button(o.uppercased()) { model.convert(item, to: o) } }
             } label: { chip(ext, tint: item.kind.tint) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tip(L("Change the format"))
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tip(L("Change the format")).pointer()
         }
     }
 
@@ -353,19 +377,19 @@ struct ActionButton: View {
     var body: some View {
         switch id {
         case "downscale" where item.kind != .pdf:
-            Menu {
+            RoundMenu(symbol: "arrow.down.right.and.arrow.up.left", tip: L("Downscale")) {
                 ForEach([0.75, 0.5, 0.33, 0.25], id: \.self) { f in Button(L("Downscale to %d%%", Int(f * 100))) { model.downscale(item, factor: f) } }
-            } label: { RoundIcon(symbol: "arrow.down.right.and.arrow.up.left", tip: L("Downscale")) }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            }
         case "compression":
             Button { model.compress(item, aggressive: false) } label: { RoundIcon(symbol: "wand.and.stars", tip: L("Optimise again")) }.buttonStyle(.plain)
         case "aggressiveOptimisation":
             Button { model.compress(item, aggressive: true) } label: { RoundIcon(symbol: "bolt.fill", tip: L("Aggressive optimisation")) }.buttonStyle(.plain)
         case "crop" where item.kind != .audio:
-            Menu { CropMenuItems(item: item) } label: { RoundIcon(symbol: "crop", tip: L("Crop")) }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            RoundMenu(symbol: "crop", tip: L("Crop")) { CropMenuItems(item: item) }
         case "targetSize":
-            Menu {
+            RoundMenu(symbol: "scalemass", tip: L("Target size")) {
                 ForEach([("500 KB", 500_000), ("1 MB", 1_000_000), ("10 MB", 10_000_000), ("16 MB", 16_000_000), ("25 MB", 25_000_000)], id: \.0) { l, b in Button(L("Fit under %@", l)) { model.fit(item, bytes: Int64(b)) } }
-            } label: { RoundIcon(symbol: "scalemass", tip: L("Target size")) }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            }
         case "share":
             ShareLink(item: item.current) { RoundIcon(symbol: "square.and.arrow.up", tip: L("Share")) }.buttonStyle(.plain)
         case "restoreOptimise":
