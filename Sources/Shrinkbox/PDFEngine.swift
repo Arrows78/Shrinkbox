@@ -29,7 +29,11 @@ enum PDFEngine {
 
     static func process(_ src: URL, job: PDFJob) async throws -> URL {
         let out = Workspace.temp(ext: "pdf", name: src.deletingPathExtension().lastPathComponent)
-        let dpi = job.dpi ?? Self.dpi(for: job.level, aggressive: job.aggressive)
+        var dpi = job.dpi ?? Self.dpi(for: job.level, aggressive: job.aggressive)
+        // The automatic level looks at how dense the images of this file are, off the main actor, before choosing.
+        if job.dpi == nil, !job.aggressive, case .adaptive = job.level {
+            dpi = PDFDensity.adaptiveDPI(sourceMax: PDFDensity.maxSourceDPI(src))
+        }
         var input = src
         if let crop = job.crop {
             input = try applyCrop(crop, to: src)   // a real crop box, then compressed

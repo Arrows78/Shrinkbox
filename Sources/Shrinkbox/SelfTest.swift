@@ -274,6 +274,11 @@ enum SelfTest {
                 if let page = PDFPage(image: img) { doc.insert(page, at: i) }
             }
             doc.write(to: pdf)
+            let density = PDFDensity.maxSourceDPI(pdf)
+            check("pdf: image density is measured", density.map { abs($0 - 216) <= 3 } ?? false, "\(String(describing: density))")
+            check("pdf: automatic resolution follows the density", PDFDensity.adaptiveDPI(sourceMax: 216) == 100 && PDFDensity.adaptiveDPI(sourceMax: 600) == 150 && PDFDensity.adaptiveDPI(sourceMax: 90) == 72 && PDFDensity.adaptiveDPI(sourceMax: nil) == 150)
+            let auto = try await PDFEngine.process(pdf, job: PDFJob(level: .adaptive))
+            check("pdf: automatic level downsamples a dense scan", Files.size(auto) < Files.size(pdf), "\(Files.size(pdf)) → \(Files.size(auto))")
             let out = try await PDFEngine.process(pdf, job: PDFJob(level: .value(80), dpi: 72))
             check("pdf: images are downsampled", Files.size(out) < Files.size(pdf) / 2, "\(Files.size(pdf)) → \(Files.size(out))")
             check("pdf: pages are kept", PDFDocument(url: out)?.pageCount == 3)
