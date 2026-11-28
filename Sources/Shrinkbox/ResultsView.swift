@@ -16,15 +16,19 @@ extension MediaKind {
 
 enum CardStyle {
     static let radius: CGFloat = 20
-    static let dim = Color.white.opacity(0.62)
+    static let dim = Color.white.opacity(0.74)
+    /// Text that carries a value (the sizes, the dimensions): nearly white.
+    static let secondary = Color.white.opacity(0.86)
+    static let good = Color(red: 0.42, green: 0.90, blue: 0.55)
+    static let warn = Color(red: 1.0, green: 0.72, blue: 0.35)
 
     /// Dark glass: readable over any wallpaper.
     static func glass<S: InsettableShape>(_ shape: S) -> some View {
         ZStack {
             shape.fill(.ultraThinMaterial)
-            shape.fill(Color.black.opacity(0.58))
+            shape.fill(Color.black.opacity(0.76))
             shape.fill(LinearGradient(colors: [Color.white.opacity(0.07), Color.white.opacity(0)], startPoint: .top, endPoint: .center))
-            shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7)
+            shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.30), Color.white.opacity(0.10)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7)
         }
     }
 }
@@ -138,8 +142,8 @@ private struct DoneLine: View {
     @State private var now: MediaInfo?
 
     private var tint: Color {
-        if outcome.percent > 0 { return .green }
-        return outcome.newSize > outcome.originalSize ? .orange : Color.white.opacity(0.6)
+        if outcome.percent > 0 { return CardStyle.good }
+        return outcome.newSize > outcome.originalSize ? CardStyle.warn : CardStyle.dim
     }
 
     var body: some View {
@@ -148,12 +152,12 @@ private struct DoneLine: View {
             HStack(spacing: 8) {
                 Text(verbatim: outcome.changeLabel).font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(tint)
                     .padding(.horizontal, 8).padding(.vertical, 2).background(tint.opacity(0.18), in: Capsule())
-                Text(verbatim: "\(Files.human(outcome.originalSize)) → \(Files.human(outcome.newSize))").font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim)
+                Text(verbatim: "\(Files.human(outcome.originalSize)) → \(Files.human(outcome.newSize))").font(.system(size: 12, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.secondary)
             }
             SavingBar(fraction: fraction, tint: tint)
             HStack(spacing: 6) {
                 if let line = MediaInfo.line(before: item.originalInfo, after: now) {
-                    Text(verbatim: line).font(.system(size: 10.5, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim.opacity(0.85)).lineLimit(1)
+                    Text(verbatim: line).font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim).lineLimit(1)
                 }
                 if item.isClipboard {
                     Label("In the clipboard", systemImage: "doc.on.clipboard.fill").font(.system(size: 10, weight: .semibold)).labelStyle(.titleAndIcon)
@@ -174,8 +178,8 @@ private struct SavingBar: View {
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.1))
-                Capsule().fill(tint.opacity(0.85)).frame(width: max(4, g.size.width * min(1, fraction)))
+                Capsule().fill(Color.white.opacity(0.18))
+                Capsule().fill(tint).frame(width: max(4, g.size.width * min(1, fraction)))
             }
         }.frame(height: 3)
     }
@@ -190,7 +194,7 @@ private struct RunningLine: View {
             Text(verbatim: item.label ?? L("Optimising…")).font(.system(size: 11)).foregroundStyle(CardStyle.dim)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.12))
+                    Capsule().fill(Color.white.opacity(0.2))
                     if progress > 0 { Capsule().fill(item.kind.tint).frame(width: max(6, g.size.width * progress)) }
                     else { IndeterminateBar(tint: item.kind.tint, width: g.size.width) }
                 }
@@ -248,10 +252,10 @@ private struct CloseButton: View {
     var body: some View {
         Button { if item.isBusy { model.stop(item) } else { model.dismiss(item) } } label: {
             Image(systemName: item.isBusy ? "stop.fill" : "xmark").font(.system(size: 9, weight: .bold)).frame(width: 18, height: 18)
-                .background(Color.white.opacity(0.12), in: Circle())
+                .background(Color.white.opacity(0.16), in: Circle())
         }
-        .buttonStyle(.plain).foregroundStyle(CardStyle.dim)
-        .opacity(visible || item.isBusy ? 1 : 0.35)
+        .buttonStyle(.plain).foregroundStyle(CardStyle.secondary)
+        .opacity(visible || item.isBusy ? 1 : 0.6)
         .tip(item.isBusy ? L("Stop") : L("Dismiss")).pointer()
     }
 }
@@ -289,8 +293,8 @@ struct CompactRow: View {
     }
 
     private func changeTint(_ o: Outcome) -> Color {
-        if o.percent > 0 { return .green }
-        return o.newSize > o.originalSize ? .orange : CardStyle.dim
+        if o.percent > 0 { return CardStyle.good }
+        return o.newSize > o.originalSize ? CardStyle.warn : CardStyle.dim
     }
 }
 
@@ -300,9 +304,10 @@ struct RoundFace: View {
     let hover: Bool
 
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.white.opacity(hover ? 1 : 0.78))
+        Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.white.opacity(hover ? 1 : 0.92))
             .frame(width: 26, height: 26)
-            .background(Circle().fill(Color.white.opacity(hover ? 0.2 : 0.09)))
+            .background(Circle().fill(Color.white.opacity(hover ? 0.28 : 0.15)))
+            .overlay(Circle().strokeBorder(Color.white.opacity(hover ? 0.35 : 0.14), lineWidth: 0.6))
             .scaleEffect(hover ? 1.08 : 1)
             .animation(.easeOut(duration: 0.12), value: hover)
     }
