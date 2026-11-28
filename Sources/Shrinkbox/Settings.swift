@@ -58,7 +58,7 @@ enum Prefs {
         add("optimiseAudioClipboard", "Audio files", group: "Clipboard", section: "Clipboard", .bool, "false")
         add("optimisePDFClipboard", "PDF files", group: "Clipboard", section: "Clipboard", .bool, "false")
         add("appendClipboardResults", "Keep all clipboard results", group: "Clipboard", section: "Clipboard", .bool, "false", help: "Show each result instead of replacing the previous one")
-        add("accumulateClipboardImages", "Accumulate optimised images in the clipboard", group: "Clipboard", section: "Clipboard", .bool, "true", help: "Each new image is added to a file list so you can paste them all at once")
+        add("accumulateClipboardImages", "Accumulate optimised images in the clipboard", group: "Clipboard", section: "Clipboard", .bool, "false", help: "Each new image is added to a file list so you can paste them all at once")
         add("clipboardAccumulationTimeout", "Accumulation timeout", group: "Clipboard", section: "Clipboard", .int(5...600), "30", help: "In seconds")
         add("useClipboardNameTemplate", "Use a name template for clipboard images", group: "Clipboard", section: "File names", .bool, "false")
         add("clipboardNameTemplate", "Name template for clipboard images", group: "Clipboard", section: "File names", .text, "", help: "Tokens: %y %m %d %H %M %S %r %i")
