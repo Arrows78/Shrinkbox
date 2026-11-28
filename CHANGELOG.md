@@ -20,6 +20,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 - **results**: Show tooltips on the result cards with a window of their own
 - **results**: Show tooltips and the pointing hand on the menu buttons of the result cards
 - **results**: Raise the contrast of the cards over bright backgrounds
+- **scripts**: Read the whole output of a script or tool, which could come back empty
 
 ## [0.4.0] - 2026-11-14
 
