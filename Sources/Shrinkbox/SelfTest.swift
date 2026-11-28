@@ -1,4 +1,5 @@
 import Foundation
+import AppIntents
 import AppKit
 import CoreGraphics
 import ImageIO
@@ -290,6 +291,30 @@ enum SelfTest {
             let pages = try PDFEngine.extractPages(pdf, format: "jpeg", scale: 1, into: dir.appendingPathComponent("pages"))
             check("pdf: pages become images", pages.count == 3 && pages.allSatisfy { Media.kind(of: $0) == .image })
         } catch { check("pdf: engine runs", false, "\(error)") }
+
+        // Shortcuts actions
+        do {
+            let src = dir.appendingPathComponent("for-shortcut.png")
+            write(makeNoisyImage(900, 600), type: "public.png", to: src)
+            let before = Files.size(src)
+            var intent = OptimiseFilesIntent()
+            intent.files = [IntentFile(fileURL: src, filename: src.lastPathComponent)]
+            intent.compression = 60
+            _ = try await intent.perform()
+            let results = try await ShortcutRunner.run(intent.files, steps: [ShortcutRunner.optimise(compression: 60, aggressive: false)])
+            check("shortcuts: an action returns a smaller file", results.count == 1 && (results[0].fileURL.map { Files.size($0) < before } ?? false))
+            check("shortcuts: the file given is left alone", Files.size(src) == before && FileManager.default.fileExists(atPath: src.path))
+            var bad = OptimiseFilesIntent(); bad.files = intent.files; bad.compression = 1
+            var refused = false
+            do { _ = try await bad.perform() } catch { refused = true }
+            check("shortcuts: an invalid compression is refused", refused)
+            var script = RunPipelineIntent(); script.files = intent.files; script.pipeline = "runScript(code: \"echo hi\")"
+            let scriptsWere = Prefs.bool("mcpAllowScriptSteps"); Prefs.set("mcpAllowScriptSteps", "false")
+            var guarded = false
+            do { _ = try await script.perform() } catch { guarded = true }
+            Prefs.set("mcpAllowScriptSteps", scriptsWere ? "true" : "false")
+            check("shortcuts: a script step needs the agents switch", guarded)
+        } catch { check("shortcuts: actions run", false, "\(error)") }
 
         // Audio
         do {

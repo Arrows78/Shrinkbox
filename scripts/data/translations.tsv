@@ -567,3 +567,43 @@ Always optimise GIF aggressively	Optimizar siempre los GIF de forma agresiva	GIF
 Smaller animated GIFs, at a lower quality	GIF animados más pequeños, con menor calidad	Kleinere animierte GIFs bei geringerer Qualität
 Use the CPU-intensive encoder	Usar el codificador intensivo en CPU	Den CPU-intensiven Encoder verwenden
 Smaller videos, much slower. Needs ffmpeg	Vídeos más pequeños, mucho más lento. Requiere ffmpeg	Kleinere Videos, deutlich langsamer. Benötigt ffmpeg
+Files	Archivos	Dateien
+Aggressive	Agresivo	Aggressiv
+Compression must be between 5 and 100	La compresión debe estar entre 5 y 100	Die Komprimierung muss zwischen 5 und 100 liegen
+Link	Enlace	Link
+Format	Formato	Format
+Lossless	Sin pérdida	Verlustfrei
+Shrinkbox cannot write %@ images on this Mac	Shrinkbox no puede escribir imágenes %@ en este Mac	Shrinkbox kann auf diesem Mac keine %@-Bilder schreiben
+WebM needs ffmpeg: brew install ffmpeg	WebM requiere ffmpeg: brew install ffmpeg	WebM benötigt ffmpeg: brew install ffmpeg
+MP3 needs ffmpeg: brew install ffmpeg	MP3 requiere ffmpeg: brew install ffmpeg	MP3 benötigt ffmpeg: brew install ffmpeg
+Use the size as the long edge	Usar el tamaño como lado largo	Größe als lange Kante verwenden
+Factor	Factor	Faktor
+Speed	Velocidad	Geschwindigkeit
+The pipeline has a script step (%@). Turn on “Allow agents to write script steps” in Settings › Agents to run it.	El pipeline tiene un paso de script (%@). Activa «Permitir que los agentes escriban pasos de script» en Ajustes › Agentes para ejecutarlo.	Die Pipeline hat einen Skriptschritt (%@). Aktiviere „Agenten dürfen Skriptschritte schreiben“ unter Einstellungen › Agenten, um sie auszuführen.
+Optimise files	Optimizar archivos	Dateien optimieren
+Makes images, videos, audio files and PDFs smaller.	Reduce el tamaño de imágenes, vídeos, audios y PDF.	Verkleinert Bilder, Videos, Audiodateien und PDFs.
+5 keeps the quality, 100 gives the smallest file. Empty: the level of the settings.	5 conserva la calidad, 100 da el archivo más pequeño. Vacío: el nivel de los ajustes.	5 behält die Qualität, 100 ergibt die kleinste Datei. Leer: die Stufe der Einstellungen.
+Optimise a link	Optimizar un enlace	Einen Link optimieren
+Downloads the file behind a link and makes it smaller.	Descarga el archivo de un enlace y lo reduce.	Lädt die Datei hinter einem Link herunter und verkleinert sie.
+Give a web link	Indica un enlace web	Gib einen Weblink an
+Convert images	Convertir imágenes	Bilder umwandeln
+Changes the format of images.	Cambia el formato de las imágenes.	Ändert das Format von Bildern.
+Image format	Formato de imagen	Bildformat
+Convert videos	Convertir vídeos	Videos umwandeln
+Changes the format of videos.	Cambia el formato de los vídeos.	Ändert das Format von Videos.
+Video format	Formato de vídeo	Videoformat
+Convert audio	Convertir audio	Audio umwandeln
+Changes the format of audio files.	Cambia el formato de los archivos de audio.	Ändert das Format von Audiodateien.
+Audio format	Formato de audio	Audioformat
+Crop and resize	Recortar y redimensionar	Zuschneiden und Größe ändern
+Crops images, videos and PDFs to a size, a long edge or a shape such as 16:9.	Recorta imágenes, vídeos y PDF a un tamaño, un lado largo o una forma como 16:9.	Schneidet Bilder, Videos und PDFs auf eine Größe, eine lange Kante oder eine Form wie 16:9 zu.
+1200x630, 1920, x630 or 16:9	1200x630, 1920, x630 o 16:9	1200x630, 1920, x630 oder 16:9
+Reduces the resolution of images and videos by a factor.	Reduce la resolución de imágenes y vídeos según un factor.	Verringert die Auflösung von Bildern und Videos um einen Faktor.
+0.5 halves the width and the height.	0,5 reduce a la mitad el ancho y el alto.	0,5 halbiert Breite und Höhe.
+Change the playback speed	Cambiar la velocidad de reproducción	Wiedergabegeschwindigkeit ändern
+Speeds up or slows down videos and audio files.	Acelera o ralentiza vídeos y audios.	Beschleunigt oder verlangsamt Videos und Audiodateien.
+2 plays twice as fast, 0.5 half as fast.	2 reproduce al doble de velocidad, 0,5 a la mitad.	2 spielt doppelt so schnell, 0,5 halb so schnell.
+Removes the location, the camera and the other metadata of images and videos.	Elimina la ubicación, la cámara y otros metadatos de imágenes y vídeos.	Entfernt Standort, Kamera und andere Metadaten von Bildern und Videos.
+Run a pipeline	Ejecutar un pipeline	Eine Pipeline ausführen
+Runs a saved pipeline, or steps such as crop(longEdge: 1600) -> convert(to: webp), on files.	Ejecuta un pipeline guardado, o pasos como crop(longEdge: 1600) -> convert(to: webp), en archivos.	Führt eine gespeicherte Pipeline oder Schritte wie crop(longEdge: 1600) -> convert(to: webp) auf Dateien aus.
+The name of a saved pipeline, or its steps	El nombre de un pipeline guardado, o sus pasos	Der Name einer gespeicherten Pipeline oder ihre Schritte
