@@ -4,6 +4,12 @@ All notable changes to Shrinkbox are listed here, newest first. The file is gene
 from the commit messages (Conventional Commits) and the `v*` tags: do not edit it by hand. See
 `docs/RELEASING.md`. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.5.1] - 2026-11-28
+
+### Fixed
+
+- **clipboard**: Stop accumulating optimised images by default
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
@@ -80,6 +86,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 
 - Initial release.
 
+[0.5.1]: https://github.com/Arrows78/Shrinkbox/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Arrows78/Shrinkbox/compare/v0.3.0...v0.3.1
