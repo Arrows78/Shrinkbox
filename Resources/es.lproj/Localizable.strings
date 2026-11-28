@@ -557,3 +557,5 @@
 "Copy diagnostics" = "Copiar diagnóstico";
 "Show in the Dock" = "Mostrar en el Dock";
 "Shrinkbox also appears in the Dock and the app switcher" = "Shrinkbox también aparece en el Dock y en el selector de apps";
+"Convert HDR to SDR" = "Convertir HDR a SDR";
+"HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC" = "Los vídeos HDR se convierten a colores estándar. Desactivado: siguen en HDR, como HEVC de 10 bits";

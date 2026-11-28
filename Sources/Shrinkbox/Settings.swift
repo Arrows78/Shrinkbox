@@ -108,6 +108,7 @@ enum Prefs {
         add("targetVideoFPS", "Maximum frame rate", group: "Video", section: "Optimisation rules", .double(1...240), "60")
         add("minVideoFPS", "But no less than", group: "Video", section: "Optimisation rules", .double(1...240), "30")
         add("playbackSpeedFrameBehaviour", "Playback speed change", group: "Video", section: "Optimisation rules", .choice(["keepFrames", "dropFrames"]), "keepFrames", help: "Whether changing speed drops frames or re-times them")
+        add("convertHDRToSDR", "Convert HDR to SDR", group: "Video", section: "Compatibility", .bool, "true", help: "HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC")
         add("convertAudioToAAC", "Convert audio to AAC", group: "Video", section: "Compatibility", .bool, "false")
         add("formatsToConvertToMP4", "Convert to MP4", group: "Video", section: "Compatibility", .multi(["mov", "webm", "mkv", "m2v", "avi", "m4v", "mpg"]), "m2v,mov,mpg,webm")
         add("videoFormatsToSkip", "Ignore videos with extension", group: "Video", section: "Watched file filters", .multi(videoFormats), "m4v,mkv")

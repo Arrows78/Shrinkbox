@@ -555,3 +555,5 @@ Report…	Informar…	Melden …
 Copy diagnostics	Copiar diagnóstico	Diagnose kopieren
 Show in the Dock	Mostrar en el Dock	Im Dock anzeigen
 Shrinkbox also appears in the Dock and the app switcher	Shrinkbox también aparece en el Dock y en el selector de apps	Shrinkbox erscheint auch im Dock und im App-Umschalter
+Convert HDR to SDR	Convertir HDR a SDR	HDR in SDR umwandeln
+HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC	Los vídeos HDR se convierten a colores estándar. Desactivado: siguen en HDR, como HEVC de 10 bits	HDR-Videos werden in Standardfarben umgewandelt. Aus: Sie bleiben HDR, als 10-Bit-HEVC

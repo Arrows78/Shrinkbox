@@ -339,7 +339,7 @@ enum Runner {
             j.keepFrames = (pass.frames ?? (Prefs.string("playbackSpeedFrameBehaviour") == "keepFrames" ? "keep" : "drop")) == "keep"
             j.capFPS = pass.capFPS ?? (Prefs.bool("capVideoFPS") ? Prefs.double("targetVideoFPS") : nil)
             j.minFPS = Prefs.double("minVideoFPS")
-            j.stripMetadata = Prefs.bool("stripMetadata"); j.audioToAAC = Prefs.bool("convertAudioToAAC")
+            j.stripMetadata = Prefs.bool("stripMetadata"); j.audioToAAC = Prefs.bool("convertAudioToAAC"); j.convertHDRToSDR = Prefs.bool("convertHDRToSDR")
             return try await VideoEngine.process(file, job: j, progress: context.progress)
         case .pdf:
             var j = PDFJob(level: pass.level ?? .value(50))

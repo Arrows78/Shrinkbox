@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import CoreMedia
 import ImageIO
+import VideoToolbox
 import UniformTypeIdentifiers
 
 enum VideoEncoder: String, Sendable {
@@ -28,6 +29,8 @@ struct VideoJob: Sendable {
     var targetExtension: String?
     var stripMetadata = true
     var audioToAAC = false
+    /// An HDR source is tone-mapped to SDR (BT.709) when true, and kept as 10-bit HEVC when false.
+    var convertHDRToSDR = true
     var targetBytes: Int64?
     /// Fraction of the bitrate budget to use: lowered by retries that must fit under a size.
     var budgetScale = 1.0
@@ -95,7 +98,23 @@ enum VideoEngine {
         if cap > 0 { fps = min(fps, max(cap, job.minFPS)) }
         fps = min(max(fps, 1), 120)
 
+        // HDR (HLG or PQ): an 8-bit read without colour tags gives dull, wrong colours. Either the composition
+        // declares BT.709, and the system tone-maps, or the 10-bit BT.2020 signal is kept as HEVC Main 10.
+        let isHDR = vTrack.hasMediaCharacteristic(.containsHDRVideo)
+        let keepHDR = isHDR && !job.convertHDRToSDR
         let videoComp = AVMutableVideoComposition()
+        if isHDR {
+            if keepHDR, let fd = (try await vTrack.load(.formatDescriptions)).first {
+                let ext = CMFormatDescriptionGetExtensions(fd) as? [String: Any] ?? [:]
+                videoComp.colorPrimaries = ext[kCMFormatDescriptionExtension_ColorPrimaries as String] as? String ?? AVVideoColorPrimaries_ITU_R_2020
+                videoComp.colorTransferFunction = ext[kCMFormatDescriptionExtension_TransferFunction as String] as? String ?? AVVideoTransferFunction_ITU_R_2100_HLG
+                videoComp.colorYCbCrMatrix = ext[kCMFormatDescriptionExtension_YCbCrMatrix as String] as? String ?? AVVideoYCbCrMatrix_ITU_R_2020
+            } else {
+                videoComp.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+                videoComp.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+                videoComp.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+            }
+        }
         videoComp.renderSize = CGSize(width: outSize.0, height: outSize.1)
         videoComp.frameDuration = CMTime(value: 1000, timescale: CMTimeScale(max(1, fps * 1000)))
         let instruction = AVMutableVideoCompositionInstruction()
@@ -109,7 +128,7 @@ enum VideoEngine {
 
         // Reader.
         let reader = try AVAssetReader(asset: comp)
-        let vOut = AVAssetReaderVideoCompositionOutput(videoTracks: [cv], videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
+        let vOut = AVAssetReaderVideoCompositionOutput(videoTracks: [cv], videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: keepHDR ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
         vOut.videoComposition = videoComp
         guard reader.canAdd(vOut) else { throw ShrinkError.failed(L("Cannot read the video")) }
         reader.add(vOut)
@@ -127,11 +146,16 @@ enum VideoEngine {
         let writer = try AVAssetWriter(outputURL: out, fileType: fileType)
         let seconds = max(0.1, CMTimeGetSeconds(outDuration))
         let bitrate = Self.bitrate(job: job, size: outSize, fps: fps, sourceRate: estimatedRate, seconds: seconds)
-        let codecKey: AVVideoCodecType = (job.codec == .hevc || job.encoder == .visuallyLossless) ? .hevc : .h264
+        let codecKey: AVVideoCodecType = (job.codec == .hevc || job.encoder == .visuallyLossless || keepHDR) ? .hevc : .h264
         var compression: [String: Any] = [AVVideoAverageBitRateKey: bitrate, AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()), AVVideoMaxKeyFrameIntervalKey: Int(fps.rounded()) * 4]
         if codecKey == .h264 { compression[AVVideoProfileLevelKey] = AVVideoProfileLevelH264HighAutoLevel }
+        if keepHDR { compression[AVVideoProfileLevelKey] = kVTProfileLevel_HEVC_Main10_AutoLevel as String }
         if job.encoder == .visuallyLossless { compression[AVVideoQualityKey] = 0.9; compression[AVVideoAverageBitRateKey] = nil }
-        let vIn = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: codecKey, AVVideoWidthKey: outSize.0, AVVideoHeightKey: outSize.1, AVVideoCompressionPropertiesKey: compression])
+        var videoSettings: [String: Any] = [AVVideoCodecKey: codecKey, AVVideoWidthKey: outSize.0, AVVideoHeightKey: outSize.1, AVVideoCompressionPropertiesKey: compression]
+        if isHDR, let p = videoComp.colorPrimaries, let f = videoComp.colorTransferFunction, let m = videoComp.colorYCbCrMatrix {
+            videoSettings[AVVideoColorPropertiesKey] = [AVVideoColorPrimariesKey: p, AVVideoTransferFunctionKey: f, AVVideoYCbCrMatrixKey: m]
+        }
+        let vIn = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
         vIn.expectsMediaDataInRealTime = false
         guard writer.canAdd(vIn) else { throw ShrinkError.failed(L("Cannot encode the video")) }
         writer.add(vIn)
