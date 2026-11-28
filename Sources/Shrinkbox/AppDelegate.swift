@@ -16,9 +16,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         FolderWatcher.shared.start()
         ClipboardWatcher.shared.start()
         applyMenuBarIcon()
+        applyDockIcon()
         registerHotkeys()
         setupDragMonitors()
-        NotificationCenter.default.addObserver(forName: .settingsChanged, object: nil, queue: .main) { n in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.applyMenuBarIcon(); if (n.object as? String) == "triggerKeys" { ResultKeys.shared.reload() } } }
+        NotificationCenter.default.addObserver(forName: .settingsChanged, object: nil, queue: .main) { n in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.applyMenuBarIcon(); (NSApp.delegate as? AppDelegate)?.applyDockIcon(); if (n.object as? String) == "triggerKeys" { ResultKeys.shared.reload() } } }
         NotificationCenter.default.addObserver(forName: .hotkeysChanged, object: nil, queue: .main) { _ in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.registerHotkeys() } }
         DistributedNotificationCenter.default().addObserver(forName: .clearResults, object: nil, queue: .main) { _ in MainActor.assumeIsolated { ResultsModel.shared.clearAll() } }
         // Old working files go after a few days.
@@ -73,6 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "geometric": "square.on.circle"
         default: "arrow.down.right.and.arrow.up.left"
         }
+    }
+
+    /// An accessory app has no Dock icon; the setting makes it a regular app and back, and only when it changed.
+    func applyDockIcon() {
+        let wanted: NSApplication.ActivationPolicy = Prefs.bool("showDockIcon") ? .regular : .accessory
+        if NSApp.activationPolicy() != wanted { NSApp.setActivationPolicy(wanted) }
     }
 
     func applyMenuBarIcon() {

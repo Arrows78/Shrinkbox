@@ -553,3 +553,5 @@
 "Opens a prefilled GitHub issue with the diagnostics. Review it before sending." = "Opens a prefilled GitHub issue with the diagnostics. Review it before sending.";
 "Report…" = "Report…";
 "Copy diagnostics" = "Copy diagnostics";
+"Show in the Dock" = "Show in the Dock";
+"Shrinkbox also appears in the Dock and the app switcher" = "Shrinkbox also appears in the Dock and the app switcher";

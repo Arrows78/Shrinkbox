@@ -38,6 +38,7 @@ enum Prefs {
         }
         // General
         add("showMenubarIcon", "Show in the menu bar", group: "General", section: "Startup", .bool, "true", help: "When hidden, open Shrinkbox again from the Applications folder to reach its settings")
+        add("showDockIcon", "Show in the Dock", group: "General", section: "Startup", .bool, "false", help: "Shrinkbox also appears in the Dock and the app switcher")
         add("appearance", "Theme", group: "General", section: "Appearance", .choice(["system", "light", "dark"]), "system", help: "The look of this settings window")
         add("menubarIconStyle", "Menu bar icon style", group: "General", section: "Appearance", .choice(["arrows", "box", "geometric"]), "arrows")
         add("pauseAutomations", "Pause automatic optimisations", group: "General", section: "Optimisation", .bool, "false", help: "Folders and the clipboard are left alone until you resume")
