@@ -4,6 +4,23 @@ All notable changes to Shrinkbox are listed here, newest first. The file is gene
 from the commit messages (Conventional Commits) and the `v*` tags: do not edit it by hand. See
 `docs/RELEASING.md`. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- **general**: Add an option to show Shrinkbox in the Dock
+- **video**: Tone-map HDR videos to SDR, or keep them as 10-bit HEVC
+- **pdf**: Pick the automatic resolution from the density of the images
+- **settings**: Add aggressive defaults per image format, a CPU-intensive video encoder and dismiss on drop
+- **shortcuts**: Add Shortcuts actions to optimise, convert, crop, downscale, speed up and run pipelines
+- **results**: Show the dimensions, length or pages on the cards, a clipboard badge and Quick Look on the thumbnail
+
+### Fixed
+
+- **results**: Show tooltips on the result cards with a window of their own
+- **results**: Show tooltips and the pointing hand on the menu buttons of the result cards
+- **results**: Raise the contrast of the cards over bright backgrounds
+
 ## [0.4.0] - 2026-11-14
 
 ### Added
@@ -62,6 +79,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 
 - Initial release.
 
+[0.5.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Arrows78/Shrinkbox/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.2.0...v0.3.0
