@@ -43,6 +43,7 @@
 - **Convert to GIF** from any video, or to MP4, HEVC, AV1 and WebM when `ffmpeg` is installed (it also reads MKV, AVI, MPG and the like).
 - **Target size**: encode a clip to fit under 10 MB, 25 MB or any limit, retrying with a lower bitrate until it does.
 - **Watermark** an image or a video, **strip metadata** without re-encoding.
+- **HDR** videos are tone-mapped to standard colours, or kept as 10-bit HEVC when you turn that off. An optional **CPU-intensive encoder** (ffmpeg) gives smaller files.
 
 ### 🎧 Audio
 
@@ -52,6 +53,7 @@
 ### 📄 PDFs
 
 - **Downsample and recompress the images** inside a PDF to 300, 250, 200, 150, 100, 72 or 48 dpi, or let Shrinkbox pick from the level. Text stays vector. Ghostscript is used instead when installed.
+- **Automatic resolution**: at the adaptive level the dpi follows how densely the images of that file are drawn, instead of one fixed value.
 - **Crop pages without losing content**: only the crop box changes, and **uncrop** brings the original size back.
 - **Pages as images**: JPEG or PNG at 1×, 2× or 3×.
 
@@ -112,6 +114,10 @@ shrinkbox settings set imageCompression 60
 - Files, folders (`-r` to recurse) and web links, `--types` and `--exclude-types`, `-j` for JSON, `-c` to copy the result, `--async`.
 - Output templates with `%f`, `%e`, `%P`, `%y %m %d %H %M %S`, `%r`, `%i`, `%z` and `%s`.
 - `shrinkbox settings` lists, reads and changes every setting the window has.
+
+### 🧩 Shortcuts
+
+The Shortcuts app gets Shrinkbox actions: **Optimise files**, **Optimise a link**, **Convert images / videos / audio**, **Crop and resize**, **Downscale**, **Change the playback speed**, **Strip metadata** and **Run a pipeline**. They return new files and never change the ones a shortcut passes in. A pipeline with a script step needs the same switch as agents (**Allow agents to write script steps**).
 
 ### 🤖 For AI apps
 
