@@ -82,21 +82,30 @@ enum Run {
         let inPipe = Pipe()
         if input != nil { p.standardInput = inPipe } else { p.standardInput = FileHandle.nullDevice }
         let outBox = DataBox(), errBox = DataBox()
-        out.fileHandleForReading.readabilityHandler = { h in outBox.append(h.availableData) }
-        err.fileHandleForReading.readabilityHandler = { h in errBox.append(h.availableData) }
+        // One reader per stream, each reading to the end: a readability handler could still be appending a chunk
+        // while the result was built, which lost or reordered output.
+        let readers = DispatchGroup()
+        for (pipe, box) in [(out, outBox), (err, errBox)] {
+            readers.enter()
+            DispatchQueue.global().async {
+                box.append(pipe.fileHandleForReading.readDataToEndOfFile())
+                readers.leave()
+            }
+        }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (c: CheckedContinuation<ProcessResult, Error>) in
                 p.terminationHandler = { proc in
-                    out.fileHandleForReading.readabilityHandler = nil
-                    err.fileHandleForReading.readabilityHandler = nil
-                    outBox.append(out.fileHandleForReading.readDataToEndOfFile())
-                    errBox.append(err.fileHandleForReading.readDataToEndOfFile())
+                    readers.wait()
                     c.resume(returning: ProcessResult(status: proc.terminationStatus, output: outBox.string, error: errBox.string))
                 }
                 do {
                     try p.run()
                     if let input { inPipe.fileHandleForWriting.write(input); try? inPipe.fileHandleForWriting.close() }
-                } catch { c.resume(throwing: error) }
+                } catch {
+                    // Closing our write ends lets the readers finish.
+                    try? out.fileHandleForWriting.close(); try? err.fileHandleForWriting.close()
+                    c.resume(throwing: error)
+                }
             }
         } onCancel: { if p.isRunning { p.terminate() } }
     }
