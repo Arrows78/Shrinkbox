@@ -609,3 +609,6 @@
 "Run a pipeline" = "Ejecutar un pipeline";
 "Runs a saved pipeline, or steps such as crop(longEdge: 1600) -> convert(to: webp), on files." = "Ejecuta un pipeline guardado, o pasos como crop(longEdge: 1600) -> convert(to: webp), en archivos.";
 "The name of a saved pipeline, or its steps" = "El nombre de un pipeline guardado, o sus pasos";
+"1 page" = "1 página";
+"%d pages" = "%d páginas";
+"In the clipboard" = "En el portapapeles";

@@ -124,7 +124,7 @@ struct SizeLine: View {
         switch item.state {
         case .waiting: Text("Waiting").foregroundStyle(CardStyle.dim)
         case .running(let p): RunningLine(item: item, progress: p)
-        case .done: if let o = item.outcome { DoneLine(outcome: o) }
+        case .done: if let o = item.outcome { DoneLine(item: item, outcome: o) }
         case .skipped(let m): Label(m, systemImage: "checkmark").font(.system(size: 11)).foregroundStyle(CardStyle.dim)
         case .failed(let m): Label(m, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(.orange).lineLimit(2)
         case .restored: Label("Original restored", systemImage: "arrow.uturn.backward").font(.system(size: 11)).foregroundStyle(CardStyle.dim)
@@ -133,7 +133,9 @@ struct SizeLine: View {
 }
 
 private struct DoneLine: View {
+    @ObservedObject var item: ResultItem
     let outcome: Outcome
+    @State private var now: MediaInfo?
 
     private var tint: Color {
         if outcome.percent > 0 { return .green }
@@ -149,7 +151,18 @@ private struct DoneLine: View {
                 Text(verbatim: "\(Files.human(outcome.originalSize)) → \(Files.human(outcome.newSize))").font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim)
             }
             SavingBar(fraction: fraction, tint: tint)
+            HStack(spacing: 6) {
+                if let line = MediaInfo.line(before: item.originalInfo, after: now) {
+                    Text(verbatim: line).font(.system(size: 10.5, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim.opacity(0.85)).lineLimit(1)
+                }
+                if item.isClipboard {
+                    Label("In the clipboard", systemImage: "doc.on.clipboard.fill").font(.system(size: 10, weight: .semibold)).labelStyle(.titleAndIcon)
+                        .foregroundStyle(item.kind.tint).padding(.horizontal, 6).padding(.vertical, 1.5).background(item.kind.tint.opacity(0.16), in: Capsule())
+                }
+            }
         }
+        // The file after the work, read again each time it changes (a downscale, a crop, a conversion).
+        .task(id: "\(outcome.output.path)|\(outcome.newSize)") { now = await MediaInfoReader.read(outcome.output, kind: item.kind) }
     }
 }
 
@@ -206,6 +219,7 @@ struct ResultCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Thumb(item: item, size: 64).onDrag { model.dragProvider(item) }
+                .onTapGesture { if !item.isBusy { QuickLook.show(item.current) } }.tip(L("Quick Look")).pointer()
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: item.current.lastPathComponent).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)

@@ -292,6 +292,20 @@ enum SelfTest {
             check("pdf: pages become images", pages.count == 3 && pages.allSatisfy { Media.kind(of: $0) == .image })
         } catch { check("pdf: engine runs", false, "\(error)") }
 
+        // Media info on the cards
+        do {
+            let pic = dir.appendingPathComponent("info.png")
+            write(makeImage(300, 200), type: "public.png", to: pic)
+            let info = await MediaInfoReader.read(pic, kind: .image)
+            check("info: an image reports its pixels", info.width == 300 && info.height == 200 && info.sizeLabel == "300 × 200", "\(info)")
+            check("info: sizes before and after", MediaInfo.line(before: MediaInfo(width: 2880, height: 1800), after: MediaInfo(width: 1440, height: 900)) == "2880 × 1800 → 1440 × 900")
+            check("info: a size that did not change shows once", MediaInfo.line(before: MediaInfo(width: 10, height: 20), after: MediaInfo(width: 10, height: 20)) == "10 × 20")
+            check("info: a length reads as minutes and seconds", MediaInfo(duration: 65).detailLabel == "1:05" && MediaInfo(duration: 3723).detailLabel == "1:02:03")
+            check("info: nothing known gives no line", MediaInfo.line(before: nil, after: nil) == nil)
+            let scan = dir.appendingPathComponent("scan.pdf")
+            if FileManager.default.fileExists(atPath: scan.path) { check("info: a PDF reports its pages", await MediaInfoReader.read(scan, kind: .pdf).pages == 3) }
+        }
+
         // Shortcuts actions
         do {
             let src = dir.appendingPathComponent("for-shortcut.png")

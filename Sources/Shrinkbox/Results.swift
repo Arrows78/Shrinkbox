@@ -25,11 +25,18 @@ final class ResultItem: ObservableObject, Identifiable {
     @Published var state: State = .waiting
     @Published var outcome: Outcome?
     @Published var thumbnail: NSImage?
+    /// The pixels, length or pages of the file before any change, read when it arrives.
+    @Published var originalInfo: MediaInfo?
     @Published var label: String?            // what a re-run is doing, "Downscaling to 50%"
     var task: Task<Void, Never>?
     var hideTask: Task<Void, Never>?
 
-    init(file: URL, kind: MediaKind, source: PipelineSource) { self.file = file; self.kind = kind; self.source = source }
+    init(file: URL, kind: MediaKind, source: PipelineSource) {
+        self.file = file; self.kind = kind; self.source = source
+        // An image header is read at once, before the work can replace the file; the others take a moment.
+        if kind == .image { originalInfo = MediaInfoReader.image(file) }
+        else { Task { [weak self] in let i = await MediaInfoReader.read(file, kind: kind); self?.originalInfo = i } }
+    }
 
     /// The file as it is now.
     var current: URL { outcome?.output ?? file }
