@@ -559,3 +559,13 @@
 "Shrinkbox also appears in the Dock and the app switcher" = "Shrinkbox erscheint auch im Dock und im App-Umschalter";
 "Convert HDR to SDR" = "HDR in SDR umwandeln";
 "HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC" = "HDR-Videos werden in Standardfarben umgewandelt. Aus: Sie bleiben HDR, als 10-Bit-HEVC";
+"Dismiss a result once it is dragged out and dropped" = "Ein Ergebnis schließen, sobald es herausgezogen und abgelegt wurde";
+"The file stays where it is: only the card goes away" = "Die Datei bleibt, wo sie ist: nur die Karte verschwindet";
+"Always optimise JPEG aggressively" = "JPEG immer aggressiv optimieren";
+"Smaller files, at a lower quality" = "Kleinere Dateien bei geringerer Qualität";
+"Always optimise PNG aggressively" = "PNG immer aggressiv optimieren";
+"Fewer colours and slower, tighter compression" = "Weniger Farben und langsamere, stärkere Komprimierung";
+"Always optimise GIF aggressively" = "GIF immer aggressiv optimieren";
+"Smaller animated GIFs, at a lower quality" = "Kleinere animierte GIFs bei geringerer Qualität";
+"Use the CPU-intensive encoder" = "Den CPU-intensiven Encoder verwenden";
+"Smaller videos, much slower. Needs ffmpeg" = "Kleinere Videos, deutlich langsamer. Benötigt ffmpeg";

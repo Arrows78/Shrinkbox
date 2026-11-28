@@ -306,6 +306,16 @@ enum Runner {
 
     // MARK: Passes
 
+    /// The "always aggressive" switches of the image formats, for a file written in that format.
+    static func aggressiveByDefault(for ext: String) -> Bool {
+        switch Media.canonical(ext) {
+        case "jpeg": Prefs.bool("aggressiveJPEG")
+        case "png": Prefs.bool("aggressivePNG")
+        case "gif": Prefs.bool("aggressiveGIF")
+        default: false
+        }
+    }
+
     private static func execute(_ pass: Pass, on file: URL, kind: MediaKind, context: RunContext) async throws -> URL {
         switch kind {
         case .image:
@@ -315,14 +325,14 @@ enum Runner {
             j.stripMetadata = Prefs.bool("stripMetadata"); j.preserveColor = Prefs.bool("preserveColorMetadata")
             j.targetExtension = pass.targetExtension
             j.gifKeepDuration = Prefs.string("gifFrameDropBehaviour") == "keepDuration"
-            j.aggressive = pass.aggressive
+            j.aggressive = pass.aggressive || Self.aggressiveByDefault(for: pass.targetExtension ?? file.pathExtension)
             return try await ImageEngine.process(file, job: j)
         case .video:
             var j = VideoJob(level: pass.level ?? Prefs.videoLevel)
             switch pass.encoder ?? "fast" {
             case "slowHighQuality", "software": j.encoder = .software
             case "visuallyLossless": j.encoder = .visuallyLossless
-            default: j.encoder = .hardware
+            default: j.encoder = (Prefs.bool("useSoftwareVideoEncoder") && Tool.ffmpeg.available) ? .software : .hardware
             }
             if let t = pass.targetExtension {
                 switch t {

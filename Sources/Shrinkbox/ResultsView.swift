@@ -205,7 +205,7 @@ struct ResultCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Thumb(item: item, size: 64).onDrag { NSItemProvider(object: item.current as NSURL) }
+            Thumb(item: item, size: 64).onDrag { model.dragProvider(item) }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: item.current.lastPathComponent).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
@@ -261,7 +261,7 @@ struct CompactRow: View {
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background(CardStyle.glass(Capsule()))
         .onHover { hovering = $0 }
-        .onDrag { NSItemProvider(object: item.current as NSURL) }
+        .onDrag { model.dragProvider(item) }
     }
 
     @ViewBuilder private var trailing: some View {

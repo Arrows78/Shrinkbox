@@ -557,3 +557,13 @@
 "Shrinkbox also appears in the Dock and the app switcher" = "Shrinkbox also appears in the Dock and the app switcher";
 "Convert HDR to SDR" = "Convert HDR to SDR";
 "HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC" = "HDR videos are tone-mapped to standard colours. Off: they stay HDR, as 10-bit HEVC";
+"Dismiss a result once it is dragged out and dropped" = "Dismiss a result once it is dragged out and dropped";
+"The file stays where it is: only the card goes away" = "The file stays where it is: only the card goes away";
+"Always optimise JPEG aggressively" = "Always optimise JPEG aggressively";
+"Smaller files, at a lower quality" = "Smaller files, at a lower quality";
+"Always optimise PNG aggressively" = "Always optimise PNG aggressively";
+"Fewer colours and slower, tighter compression" = "Fewer colours and slower, tighter compression";
+"Always optimise GIF aggressively" = "Always optimise GIF aggressively";
+"Smaller animated GIFs, at a lower quality" = "Smaller animated GIFs, at a lower quality";
+"Use the CPU-intensive encoder" = "Use the CPU-intensive encoder";
+"Smaller videos, much slower. Needs ffmpeg" = "Smaller videos, much slower. Needs ffmpeg";

@@ -327,6 +327,28 @@ final class ResultsModel: ObservableObject {
     func stop(_ item: ResultItem) { item.task?.cancel() }
 
     /// A result handed to a shelf app or an uploader goes away when the setting says so.
+    /// The drag of a card. With the setting on, the card goes away once the button is released outside Shrinkbox's own windows.
+    func dragProvider(_ item: ResultItem) -> NSItemProvider {
+        if Prefs.bool("dismissResultOnDrop") { watchDrop(of: item) }
+        return NSItemProvider(object: item.current as NSURL)
+    }
+
+    /// A SwiftUI drag has no end callback, so the mouse button is polled. The file is kept, only the card is dismissed.
+    private func watchDrop(of item: ResultItem) {
+        Task { @MainActor [weak self, weak item] in
+            for _ in 0..<1200 {                                   // one minute at most
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                guard let self, let item else { return }
+                if NSEvent.pressedMouseButtons & 1 != 0 { continue }
+                let p = NSEvent.mouseLocation
+                if NSApp.windows.contains(where: { $0.isVisible && $0.frame.contains(p) }) { return }
+                try? await Task.sleep(nanoseconds: 800_000_000)   // let the receiving app take the file
+                if self.items.contains(where: { $0.id == item.id }), !item.isBusy { self.dismiss(item) }
+                return
+            }
+        }
+    }
+
     func sentAway(_ item: ResultItem) { if Prefs.bool("dismissResultOnUpload") { dismiss(item) } }
 }
 
