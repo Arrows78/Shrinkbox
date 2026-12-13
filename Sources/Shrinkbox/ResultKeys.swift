@@ -34,11 +34,11 @@ private struct OSDView: View {
     let symbol: String
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.snug) {
             Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).symbolRenderingMode(.hierarchical)
             Text(verbatim: message).font(.system(size: 14, weight: .semibold, design: .rounded))
         }
-        .padding(.horizontal, 20).padding(.vertical, 13)
+        .padding(.horizontal, Design.Space.xl).padding(.vertical, 13)
         .background(CardStyle.glass(Capsule()))
         .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
         .padding(18)

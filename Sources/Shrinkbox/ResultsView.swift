@@ -38,14 +38,14 @@ struct ResultsView: View {
     @ObservedObject var model = ResultsModel.shared
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 10) {
+        VStack(alignment: .trailing, spacing: Design.Space.snug) {
             if model.items.count > 1 { StackHeader(count: model.items.count) }
             ForEach(model.items.suffix(8)) { item in
                 row(item).transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity.combined(with: .scale(scale: 0.92))))
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.82), value: model.items.map(\.id))
-        .padding(12)
+        .padding(Design.Space.m)
         .frame(width: model.compact ? 320 : 388, alignment: .trailing)
         .preferredColorScheme(.dark)
     }
@@ -63,10 +63,10 @@ private struct StackHeader: View {
     private var saved: Int64 { model.items.compactMap { $0.outcome?.saved }.reduce(0, +) }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.s) {
             Text(verbatim: saved > 0 ? L("%d files · saved %@", count, Files.human(saved)) : L("%d files", count))
-                .font(.system(size: 11, weight: .semibold)).foregroundStyle(CardStyle.dim)
-                .padding(.horizontal, 10).padding(.vertical, 6)
+                .font(Design.labelStrong).foregroundStyle(CardStyle.dim)
+                .padding(.horizontal, Design.Space.snug).padding(.vertical, Design.Space.tight)
                 .background(CardStyle.glass(Capsule()))
             Spacer(minLength: 0)
             HeaderButton(symbol: "doc.on.doc", title: "Copy all") { model.copyAll() }
@@ -83,7 +83,7 @@ private struct HeaderButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 6)
+            Label(title, systemImage: symbol).font(Design.labelStrong).padding(.horizontal, Design.Space.snug).padding(.vertical, Design.Space.tight)
                 .background(CardStyle.glass(Capsule()))
                 .overlay(Capsule().fill(Color.white.opacity(hover ? 0.12 : 0)))
         }
@@ -129,9 +129,9 @@ struct SizeLine: View {
         case .waiting: Text("Waiting").foregroundStyle(CardStyle.dim)
         case .running(let p): RunningLine(item: item, progress: p)
         case .done: if let o = item.outcome { DoneLine(item: item, outcome: o) }
-        case .skipped(let m): Label(m, systemImage: "checkmark").font(.system(size: 11)).foregroundStyle(CardStyle.dim)
-        case .failed(let m): Label(m, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(.orange).lineLimit(2)
-        case .restored: Label("Original restored", systemImage: "arrow.uturn.backward").font(.system(size: 11)).foregroundStyle(CardStyle.dim)
+        case .skipped(let m): Label(m, systemImage: "checkmark").font(Design.label).foregroundStyle(CardStyle.dim)
+        case .failed(let m): Label(m, systemImage: "exclamationmark.triangle.fill").font(Design.label).foregroundStyle(.orange).lineLimit(2)
+        case .restored: Label("Original restored", systemImage: "arrow.uturn.backward").font(Design.label).foregroundStyle(CardStyle.dim)
         }
     }
 }
@@ -149,19 +149,19 @@ private struct DoneLine: View {
     var body: some View {
         let fraction: Double = outcome.originalSize > 0 ? Double(outcome.newSize) / Double(outcome.originalSize) : 1
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.s) {
                 Text(verbatim: outcome.changeLabel).font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(tint)
-                    .padding(.horizontal, 8).padding(.vertical, 2).background(tint.opacity(0.18), in: Capsule())
+                    .padding(.horizontal, Design.Space.s).padding(.vertical, Design.Space.hairline).background(tint.opacity(0.18), in: Capsule())
                 Text(verbatim: "\(Files.human(outcome.originalSize)) → \(Files.human(outcome.newSize))").font(.system(size: 12, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.secondary)
             }
             SavingBar(fraction: fraction, tint: tint)
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.tight) {
                 if let line = MediaInfo.line(before: item.originalInfo, after: now) {
-                    Text(verbatim: line).font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(CardStyle.dim).lineLimit(1)
+                    Text(verbatim: line).font(Design.labelRounded).monospacedDigit().foregroundStyle(CardStyle.dim).lineLimit(1)
                 }
                 if item.isClipboard {
                     Label("In the clipboard", systemImage: "doc.on.clipboard.fill").font(.system(size: 10, weight: .semibold)).labelStyle(.titleAndIcon)
-                        .foregroundStyle(item.kind.tint).padding(.horizontal, 6).padding(.vertical, 1.5).background(item.kind.tint.opacity(0.16), in: Capsule())
+                        .foregroundStyle(item.kind.tint).padding(.horizontal, Design.Space.tight).padding(.vertical, 1.5).background(item.kind.tint.opacity(0.16), in: Capsule())
                 }
             }
         }
@@ -191,7 +191,7 @@ private struct RunningLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(verbatim: item.label ?? L("Optimising…")).font(.system(size: 11)).foregroundStyle(CardStyle.dim)
+            Text(verbatim: item.label ?? L("Optimising…")).font(Design.label).foregroundStyle(CardStyle.dim)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.2))
@@ -221,12 +221,12 @@ struct ResultCard: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: Design.Space.m) {
             Thumb(item: item, size: 64).onDrag { model.dragProvider(item) }
                 .onTapGesture { if !item.isBusy { QuickLook.show(item.current) } }.tip(L("Quick Look")).pointer()
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: item.current.lastPathComponent).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
+            VStack(alignment: .leading, spacing: Design.Space.tight) {
+                HStack(alignment: .firstTextBaseline, spacing: Design.Space.tight) {
+                    Text(verbatim: item.current.lastPathComponent).font(Design.titleStrong).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 0)
                     CloseButton(item: item, visible: hovering)
                 }
@@ -234,7 +234,7 @@ struct ResultCard: View {
                 if !item.isBusy { ActionRow(item: item) }
             }
         }
-        .padding(12)
+        .padding(Design.Space.m)
         .background(CardStyle.glass(RoundedRectangle(cornerRadius: CardStyle.radius, style: .continuous)))
         .shadow(color: .black.opacity(hovering ? 0.45 : 0.32), radius: hovering ? 16 : 10, y: hovering ? 8 : 5)
         .scaleEffect(hovering ? 1.012 : 1)
@@ -251,7 +251,7 @@ private struct CloseButton: View {
 
     var body: some View {
         Button { if item.isBusy { model.stop(item) } else { model.dismiss(item) } } label: {
-            Image(systemName: item.isBusy ? "stop.fill" : "xmark").font(.system(size: 9, weight: .bold)).frame(width: 18, height: 18)
+            Image(systemName: item.isBusy ? "stop.fill" : "xmark").font(Design.microStrong).frame(width: 18, height: 18)
                 .background(Color.white.opacity(0.16), in: Circle())
         }
         .buttonStyle(.plain).foregroundStyle(CardStyle.secondary)
@@ -268,7 +268,7 @@ struct CompactRow: View {
     var body: some View {
         HStack(spacing: 9) {
             if Prefs.bool("showCompactImages") { Thumb(item: item, size: 24) }
-            else { Circle().fill(item.kind.tint).frame(width: 8, height: 8).padding(.leading, 2) }
+            else { Circle().fill(item.kind.tint).frame(width: 8, height: 8).padding(.leading, Design.Space.hairline) }
             Text(verbatim: item.current.lastPathComponent).font(.system(size: 11, weight: .medium)).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
             trailing
@@ -276,7 +276,7 @@ struct CompactRow: View {
                 Image(systemName: "ellipsis").font(.system(size: 11, weight: .bold)).frame(width: 20, height: 20).background(Color.white.opacity(hovering ? 0.14 : 0), in: Circle())
             }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tip(L("More")).pointer()
         }
-        .padding(.horizontal, 12).padding(.vertical, 7)
+        .padding(.horizontal, Design.Space.m).padding(.vertical, 7)
         .background(CardStyle.glass(Capsule()))
         .onHover { hovering = $0 }
         .onDrag { model.dragProvider(item) }
@@ -304,7 +304,7 @@ struct RoundFace: View {
     let hover: Bool
 
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.white.opacity(hover ? 1 : 0.92))
+        Image(systemName: symbol).font(Design.labelStrong).foregroundStyle(Color.white.opacity(hover ? 1 : 0.92))
             .frame(width: 26, height: 26)
             .background(Circle().fill(Color.white.opacity(hover ? 0.28 : 0.15)))
             .overlay(Circle().strokeBorder(Color.white.opacity(hover ? 0.35 : 0.14), lineWidth: 0.6))
@@ -384,7 +384,7 @@ struct FormatMenu: View {
 
     private func chip(_ text: String, tint: Color) -> some View {
         Text(verbatim: text).font(.system(size: 10, weight: .heavy, design: .rounded)).foregroundStyle(tint)
-            .padding(.horizontal, 8).padding(.vertical, 4).background(tint.opacity(0.16), in: Capsule())
+            .padding(.horizontal, Design.Space.s).padding(.vertical, Design.Space.xs).background(tint.opacity(0.16), in: Capsule())
     }
 }
 

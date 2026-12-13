@@ -212,7 +212,7 @@ private struct PermissionRow: View {
 
     var body: some View {
         SettingsRow(title: title, subtitle: detail) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.s) {
                 switch state {
                 case .granted: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                 case .denied: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)

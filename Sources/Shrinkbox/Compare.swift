@@ -63,7 +63,7 @@ struct CompareView: View {
             Spacer()
             Label(L("Optimised %@", Files.human(a)), systemImage: "wand.and.stars").foregroundStyle(CardStyle.dim)
         }
-        .font(.system(size: 12)).padding(.horizontal, 20).padding(.vertical, 12)
+        .font(Design.body).padding(.horizontal, Design.Space.xl).padding(.vertical, Design.Space.m)
     }
 }
 
@@ -94,7 +94,7 @@ private struct ImageCompare: View {
     }
 
     private func tag(_ text: String, alignment: Alignment) -> some View {
-        Text(verbatim: text).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 5)
+        Text(verbatim: text).font(Design.labelStrong).padding(.horizontal, Design.Space.snug).padding(.vertical, 5)
             .background(Capsule().fill(Color.black.opacity(0.6))).padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
     }
 
@@ -116,15 +116,15 @@ private struct VideoCompare: View {
     @StateObject private var sync = PlayerPair()
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(spacing: Design.Space.s) {
+            HStack(spacing: Design.Space.s) {
                 pane(sync.left, title: L("Original"))
                 pane(sync.right, title: L("Optimised"))
-            }.padding(12)
+            }.padding(Design.Space.m)
             HStack {
                 Button { sync.toggle() } label: { Label(sync.playing ? L("Pause both videos") : L("Play both videos"), systemImage: sync.playing ? "pause.fill" : "play.fill") }
                 Slider(value: Binding(get: { sync.position }, set: { sync.seek($0) }), in: 0...max(0.1, sync.duration))
-            }.padding(.horizontal, 16).padding(.bottom, 10)
+            }.padding(.horizontal, Design.Space.l).padding(.bottom, Design.Space.snug)
         }
         .onAppear { sync.load(before, after) }
         .onDisappear { sync.stop() }
@@ -132,8 +132,8 @@ private struct VideoCompare: View {
 
     private func pane(_ player: AVPlayer, title: String) -> some View {
         ZStack(alignment: .topLeading) {
-            VideoPlayer(player: player).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Text(verbatim: title).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(Color.black.opacity(0.6))).padding(10)
+            VideoPlayer(player: player).clipShape(RoundedRectangle(cornerRadius: Design.Radius.tile, style: .continuous))
+            Text(verbatim: title).font(Design.labelStrong).padding(.horizontal, Design.Space.snug).padding(.vertical, 5).background(Capsule().fill(Color.black.opacity(0.6))).padding(Design.Space.snug)
         }
     }
 }
@@ -205,10 +205,10 @@ private struct PDFCompare: View {
     let after: URL
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.s) {
             PDFPane(url: before, title: L("Original"))
             PDFPane(url: after, title: L("Optimised"))
-        }.padding(12)
+        }.padding(Design.Space.m)
     }
 
     private struct PDFPane: NSViewRepresentable {

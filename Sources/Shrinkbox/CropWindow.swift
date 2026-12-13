@@ -169,14 +169,14 @@ struct CropView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: Design.Space.snug) {
                 PreviewBox(model: model)
                 if model.item.kind == .video {
                     HStack { Image(systemName: "film").foregroundStyle(CardStyle.dim); Slider(value: $model.frame, in: 0...1).onChange(of: model.frame) { model.loadPreview() } }
                         .help(L("Choose the video frame used for the crop preview"))
                 }
-                Text(verbatim: sizeLine).font(.system(size: 11, design: .rounded)).foregroundStyle(CardStyle.dim).monospacedDigit()
-            }.frame(width: 340).padding(20)
+                Text(verbatim: sizeLine).font(Design.labelRounded).foregroundStyle(CardStyle.dim).monospacedDigit()
+            }.frame(width: 340).padding(Design.Space.xl)
             Divider().overlay(Color.white.opacity(0.08))
             VStack(alignment: .leading, spacing: 14) {
                 Picker("", selection: $model.mode) { Text("Size").tag(CropModel.Mode.size); Text("Aspect ratio").tag(CropModel.Mode.ratio) }.pickerStyle(.segmented).labelsHidden()
@@ -194,7 +194,7 @@ struct CropView: View {
                     Button("Cancel") { model.close() }.keyboardShortcut(.cancelAction)
                     Button("Crop") { model.run() }.keyboardShortcut(.defaultAction).disabled(model.spec == nil)
                 }
-            }.padding(20).frame(width: 340)
+            }.padding(Design.Space.xl).frame(width: 340)
         }
         .frame(height: 440)
         .background(Color(nsColor: SettingsStyle.window))
@@ -207,8 +207,8 @@ struct CropView: View {
     }
 
     private var sizeFields: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Design.Space.s) {
+            HStack(spacing: Design.Space.s) {
                 TextField("Width", text: $model.width).textFieldStyle(.roundedBorder).onChange(of: model.width) { model.widthChanged() }
                 Button { model.lockAspect.toggle() } label: { Image(systemName: model.lockAspect ? "lock.fill" : "lock.open") }.buttonStyle(.plain).disabled(model.longEdge)
                     .help(L(model.lockAspect ? "Aspect ratio locked, click to unlock" : "Aspect ratio unlocked, click to lock"))
@@ -220,12 +220,12 @@ struct CropView: View {
     }
 
     private var presetList: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Sizes").font(.system(size: 11, weight: .semibold)).foregroundStyle(CardStyle.dim).textCase(.uppercase)
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
+            Text("Sizes").font(Design.labelStrong).foregroundStyle(CardStyle.dim).textCase(.uppercase)
             ScrollView {
-                VStack(spacing: 2) {
+                VStack(spacing: Design.Space.hairline) {
                     ForEach(model.presets) { p in row(p, removable: true) }
-                    Divider().padding(.vertical, 4)
+                    Divider().padding(.vertical, Design.Space.xs)
                     Text("Paper size or device").font(.system(size: 10)).foregroundStyle(CardStyle.dim).frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(CropPresets.references) { p in row(p, removable: false) }
                 }
@@ -239,7 +239,7 @@ struct CropView: View {
                 HStack { Text(verbatim: L(p.name)); Spacer(); Text(verbatim: p.spec).foregroundStyle(CardStyle.dim).monospacedDigit() }.contentShape(Rectangle())
             }.buttonStyle(.plain)
             if removable { Button { model.presets.removeAll { $0.id == p.id }; CropPresets.save(model.presets) } label: { Image(systemName: "minus.circle") }.buttonStyle(.plain).foregroundStyle(CardStyle.dim) }
-        }.font(.system(size: 12)).padding(.vertical, 3).padding(.horizontal, 6)
+        }.font(Design.body).padding(.vertical, 3).padding(.horizontal, Design.Space.tight)
     }
 }
 
@@ -249,7 +249,7 @@ private struct PreviewBox: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.35))
+            RoundedRectangle(cornerRadius: Design.Radius.card, style: .continuous).fill(Color.black.opacity(0.35))
             if let cg = model.preview {
                 GeometryReader { g in
                     let fit = min(g.size.width / CGFloat(cg.width), g.size.height / CGFloat(cg.height))

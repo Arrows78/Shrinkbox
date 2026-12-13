@@ -9,7 +9,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(pane: $pane)
-            Divider().overlay(Color.primary.opacity(0.08))
+            Divider().overlay(Design.Adaptive.fill)
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(width: 800, height: 600)
@@ -70,7 +70,7 @@ struct AutomationPane: View {
             }
             ForEach(library.pipelines) { p in
                 SettingsRow(title: LocalizedStringKey(p.name), subtitle: LocalizedStringKey(p.steps)) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: Design.Space.snug) {
                         Picker("", selection: Binding(get: { p.fileType }, set: { retype(p, $0) })) {
                             Text("Any").tag(MediaKind?.none)
                             ForEach(MediaKind.allCases, id: \.self) { Text(verbatim: $0.title).tag(MediaKind?.some($0)) }
@@ -103,7 +103,7 @@ struct AutomationPane: View {
             SettingsToggle("Skip the optimisation", "Otherwise files are optimised first, then the steps run.", isOn: $skip)
             SettingsRow(title: "") {
                 HStack {
-                    if let e = error { Text(verbatim: e).font(.system(size: 11)).foregroundStyle(.orange).lineLimit(2) }
+                    if let e = error { Text(verbatim: e).font(Design.label).foregroundStyle(.orange).lineLimit(2) }
                     if editing != nil { Button("Cancel") { reset() }.controlSize(.small) }
                     Button(editing == nil ? "Save pipeline" : "Update the pipeline") { save() }.disabled(name.isEmpty || steps.isEmpty).controlSize(.small)
                 }
@@ -173,7 +173,7 @@ private struct AutomationsCard: View {
                     Button("Add") { add() }.disabled(pipeline.isEmpty).controlSize(.small)
                 }
             }
-            if let e = error { SettingsRow(title: "") { Text(verbatim: e).font(.system(size: 11)).foregroundStyle(.orange) } }
+            if let e = error { SettingsRow(title: "") { Text(verbatim: e).font(Design.label).foregroundStyle(.orange) } }
         }
     }
 
@@ -341,7 +341,7 @@ struct ToolsPane: View {
             SettingsCard(title: "Optional tools") {
                 ForEach(Tool.allCases, id: \.rawValue) { t in
                     SettingsRow(title: LocalizedStringKey(t.rawValue), subtitle: LocalizedStringKey(t.purpose)) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Design.Space.s) {
                             if t.available { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
                             else { CopyButton(label: "Copy install command") { "brew install \(t.formula)" } }
                         }
@@ -363,12 +363,12 @@ struct AboutPane: View {
 
     var body: some View {
         SettingsPage(pane: .about) {
-            HStack(spacing: 16) {
+            HStack(spacing: Design.Space.l) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "Shrinkbox").font(.system(size: 22, weight: .bold))
-                    Text(verbatim: L("Version %@", AppBundle.version)).font(.system(size: 12)).foregroundStyle(SettingsStyle.dim)
-                    Text("Make images, videos, audio files and PDFs smaller. Everything stays on your Mac.").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.6))
+                    Text(verbatim: L("Version %@", AppBundle.version)).font(Design.body).foregroundStyle(SettingsStyle.dim)
+                    Text("Make images, videos, audio files and PDFs smaller. Everything stays on your Mac.").font(Design.body).foregroundStyle(Design.Adaptive.muted)
                 }
             }
             SettingsCard(title: "What leaves your Mac") {
@@ -472,7 +472,7 @@ struct Keycaps: View {
         HStack(spacing: 3) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, k in
                 Text(String(k)).font(.system(size: 12, weight: .medium, design: .rounded)).frame(minWidth: 22, minHeight: 22)
-                    .background(Color.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 5))
+                    .background(Design.Adaptive.selected, in: RoundedRectangle(cornerRadius: 5))
             }
         }
     }

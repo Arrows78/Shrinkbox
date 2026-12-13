@@ -99,14 +99,14 @@ struct DropZoneView: View {
     @State private var march = false
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Design.Space.m) {
             if state.showPresets { PresetZonesRow(state: state) }
             ZStack {
                 glassBase
-                VStack(spacing: 10) {
+                VStack(spacing: Design.Space.snug) {
                     KindsRow(active: state.targeted)
                     Text("Drop to optimise").font(.system(size: 15, weight: .semibold, design: .rounded))
-                    Text(state.hint).font(.system(size: 11)).foregroundStyle(CardStyle.dim)
+                    Text(state.hint).font(Design.label).foregroundStyle(CardStyle.dim)
                 }
             }
             .frame(width: 300, height: 156)
@@ -121,7 +121,7 @@ struct DropZoneView: View {
 
     /// Dark glass with a dashed border that marches when a file is over it.
     private var glassBase: some View {
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Design.Radius.shell, style: .continuous)
         let colour: Color = state.targeted ? Color.accentColor : Color.white.opacity(0.28)
         return ZStack {
             CardStyle.glass(shape)
@@ -137,11 +137,11 @@ private struct KindsRow: View {
     @State private var lift = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.snug) {
             ForEach(Array(MediaKind.allCases.enumerated()), id: \.offset) { index, kind in
                 Image(systemName: kind.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 38, height: 38)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(kind.tint.opacity(active ? 0.9 : 0.55)))
+                    .background(RoundedRectangle(cornerRadius: Design.Radius.card, style: .continuous).fill(kind.tint.opacity(active ? 0.9 : 0.55)))
                     .offset(y: active && lift ? -5 : 0)
                     .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true).delay(Double(index) * 0.12), value: lift)
             }
@@ -156,9 +156,9 @@ private struct PresetZonesRow: View {
 
     var body: some View {
         let zones: [PresetZone] = Library.load().zones
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.s) {
             if zones.isEmpty {
-                Text("No preset zone yet. Add one in Settings › Automation.").font(.system(size: 11)).foregroundStyle(CardStyle.dim).padding(.horizontal, 12).padding(.vertical, 8).background(CardStyle.glass(Capsule()))
+                Text("No preset zone yet. Add one in Settings › Automation.").font(Design.label).foregroundStyle(CardStyle.dim).padding(.horizontal, Design.Space.m).padding(.vertical, Design.Space.s).background(CardStyle.glass(Capsule()))
             }
             ForEach(zones) { zone in PresetZoneCard(zone: zone, state: state) }
         }
@@ -177,7 +177,7 @@ private struct PresetZoneCard: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Design.Radius.panel, style: .continuous)
         let tint: Color = hovered ? Color.accentColor.opacity(0.55) : Color.clear
         VStack(spacing: 5) {
             Image(systemName: zone.icon).font(.system(size: 19, weight: .semibold))
