@@ -292,9 +292,14 @@ enum ProblemReport {
     @MainActor static func open() { if let u = url() { NSWorkspace.shared.open(u) } }
 }
 
-/// Asks GitHub for the latest release, only when you click "Check for updates…". Installing stays manual.
+/// Asks GitHub for the latest release: when you click "Check for updates…", and once a day while "Check for updates
+/// automatically" is on. Only the version number is requested and nothing about you is sent. Installing stays manual.
 enum UpdateCheck {
     static let releasesPage = "https://github.com/Arrows78/Shrinkbox/releases"
+    static let api = "https://api.github.com/repos/Arrows78/Shrinkbox/releases/latest"
+    static let autoKey = "checkForUpdatesAutomatically", lastKey = "lastUpdateCheck", announcedKey = "announcedUpdate"
+
+    struct Latest: Sendable { let tag: String; let page: URL? }
 
     /// True when `latest` is a newer version than `current` ("v1.2.0" and "1.2" are accepted).
     static func isNewer(_ latest: String, than current: String) -> Bool {
@@ -307,36 +312,83 @@ enum UpdateCheck {
         return false
     }
 
-    @MainActor
-    static func run() async {
-        guard let url = URL(string: "https://api.github.com/repos/Arrows78/Shrinkbox/releases/latest") else { return }
+    /// The automatic check is due once a day, and only when the switch is on.
+    static func due(enabled: Bool, last: Date?, now: Date) -> Bool {
+        enabled && (last.map { now.timeIntervalSince($0) >= 86_400 } ?? true)
+    }
+
+    /// The tag and the page of a GitHub "latest release" answer.
+    static func latest(from json: [String: Any]) -> Latest? {
+        guard let tag = json["tag_name"] as? String else { return nil }
+        return Latest(tag: tag, page: (json["html_url"] as? String).flatMap(URL.init(string:)))
+    }
+
+    /// Asks GitHub; nil when the request fails.
+    static func fetch() async -> Latest? {
+        guard let url = URL(string: api) else { return nil }
         var req = URLRequest(url: url)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.timeoutInterval = 10
-        var tag: String?, page: URL?
-        if let (data, response) = try? await URLSession.shared.data(for: req), (response as? HTTPURLResponse)?.statusCode == 200,
-           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            tag = json["tag_name"] as? String
-            page = (json["html_url"] as? String).flatMap(URL.init(string:))
-        }
+        guard let (data, response) = try? await URLSession.shared.data(for: req), (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return latest(from: json)
+    }
+
+    /// The newer version found by the last automatic check, until it is installed.
+    static var available: String? {
+        guard let v = UserDefaults.standard.string(forKey: announcedKey), isNewer(v, than: AppBundle.version) else { return nil }
+        return v
+    }
+
+    @MainActor
+    static func run() async {
+        let latest = await fetch()
         let current = AppBundle.version
         let alert = NSAlert()
         NSApp.activate(ignoringOtherApps: true)
-        guard let tag else {
+        guard let latest else {
             alert.messageText = L("Could not check for updates")
             alert.informativeText = L("Check your connection, or look at the releases page.")
             alert.addButton(withTitle: L("Open the releases page")); alert.addButton(withTitle: L("Cancel"))
             if alert.runModal() == .alertFirstButtonReturn, let u = URL(string: releasesPage) { NSWorkspace.shared.open(u) }
             return
         }
-        guard isNewer(tag, than: current) else {
+        guard isNewer(latest.tag, than: current) else {
             alert.messageText = L("Shrinkbox %@ is up to date", current)
             alert.runModal()
             return
         }
-        alert.messageText = L("Shrinkbox %@ is available", tag)
+        alert.messageText = L("Shrinkbox %@ is available", latest.tag)
         alert.informativeText = L("You are using version %@.", current)
         alert.addButton(withTitle: L("View the release")); alert.addButton(withTitle: L("Later"))
-        if alert.runModal() == .alertFirstButtonReturn, let u = page ?? URL(string: releasesPage) { NSWorkspace.shared.open(u) }
+        if alert.runModal() == .alertFirstButtonReturn, let u = latest.page ?? URL(string: releasesPage) { NSWorkspace.shared.open(u) }
+    }
+}
+
+/// The daily check. It wakes up every hour, asks GitHub at most once a day, and tells you once per version: a short
+/// message on screen, then an item in the menu bar menu until you update.
+@MainActor
+final class AutoUpdater {
+    static let shared = AutoUpdater()
+    private var timer: Timer?
+    private var busy = false
+
+    func start() {
+        timer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { MainActor.assumeIsolated { self.tick() } }
+    }
+
+    func tick(now: Date = Date()) {
+        let defaults = UserDefaults.standard
+        guard !busy, UpdateCheck.due(enabled: Prefs.bool(UpdateCheck.autoKey), last: defaults.object(forKey: UpdateCheck.lastKey) as? Date, now: now) else { return }
+        busy = true
+        defaults.set(now, forKey: UpdateCheck.lastKey)
+        Task {
+            let latest = await UpdateCheck.fetch()
+            busy = false
+            guard let latest, UpdateCheck.isNewer(latest.tag, than: AppBundle.version), defaults.string(forKey: UpdateCheck.announcedKey) != latest.tag else { return }
+            defaults.set(latest.tag, forKey: UpdateCheck.announcedKey)
+            OSD.show(L("Shrinkbox %@ is available", latest.tag), symbol: "arrow.down.app.fill")
+        }
     }
 }

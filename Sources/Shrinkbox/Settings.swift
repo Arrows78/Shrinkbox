@@ -49,6 +49,7 @@ enum Prefs {
         add("workdir", "Working directory path", group: "General", section: "Working directory", .text, "", help: "Empty: ~/Library/Caches/Shrinkbox")
         add("workdirCleanupDays", "Delete working files older than", group: "General", section: "Working directory", .int(0...365), "7", help: "In days. 0 keeps everything")
         add("allowShrinkboxInScreenshots", "Show Shrinkbox in screenshots", group: "General", section: "Privacy", .bool, "false", help: "Otherwise its windows stay out of screenshots and screen sharing")
+        add("checkForUpdatesAutomatically", "Check for updates automatically", group: "General", section: "Updates", .bool, "true", help: "Once a day, asks GitHub for the latest version number. Nothing about you is sent, and installing stays manual")
         // Clipboard
         add("enableClipboardOptimiser", "Enable clipboard optimiser", group: "Clipboard", section: "Clipboard", .bool, "true", help: "Watch copied data and optimise it automatically")
         add("optimiseTIFF", "TIFF data", group: "Clipboard", section: "Clipboard", .bool, "true", help: "Often from design apps, sometimes better left alone")

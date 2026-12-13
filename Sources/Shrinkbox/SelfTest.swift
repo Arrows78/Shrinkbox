@@ -68,6 +68,10 @@ enum SelfTest {
         check("backup: a file that is not a backup is refused", SettingsBackup.restore(Data("{}".utf8)) == nil && SettingsBackup.restore(Data("nope".utf8)) == nil)
         Prefs.reset("mcpAllowScriptSteps"); Prefs.reset("stripMetadata")
         check("update check: versions compare by number", UpdateCheck.isNewer("v0.10.0", than: "0.9.1") && !UpdateCheck.isNewer("0.2.0", than: "v0.2") && !UpdateCheck.isNewer("0.1.9", than: "0.2.0") && UpdateCheck.isNewer("1.0", than: "0.9.9"))
+        let now = Date()
+        check("update check: due once a day, only when switched on", UpdateCheck.due(enabled: true, last: nil, now: now) && UpdateCheck.due(enabled: true, last: now.addingTimeInterval(-86_400), now: now)
+              && !UpdateCheck.due(enabled: true, last: now.addingTimeInterval(-3600), now: now) && !UpdateCheck.due(enabled: false, last: nil, now: now))
+        check("update check: on by default", Prefs.bool(UpdateCheck.autoKey))
         check("settings: every setting of the catalogue has a unique key", Set(Prefs.all.map(\.key)).count == Prefs.all.count)
     }
 

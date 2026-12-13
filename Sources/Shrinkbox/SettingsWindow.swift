@@ -372,7 +372,7 @@ struct AboutPane: View {
                 }
             }
             SettingsCard(title: "What leaves your Mac") {
-                SettingsRow(title: "Nothing", subtitle: "Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest release when you click “Check for updates…”.") { EmptyView() }
+                SettingsRow(title: "Nothing", subtitle: "Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest version number once a day while “Check for updates automatically” is on, or when you click “Check for updates…”.") { EmptyView() }
             }
             SettingsCard {
                 SettingsRow(title: "Source code and releases") {
@@ -381,7 +381,7 @@ struct AboutPane: View {
                         Button("Releases") { open(UpdateCheck.releasesPage) }.controlSize(.small)
                     }
                 }
-                SettingsRow(title: "Updates", subtitle: "Asks GitHub for the latest release when you click. Shrinkbox never checks by itself.") {
+                SettingsRow(title: "Updates", subtitle: "Asks GitHub for the latest version number when you click, and once a day while “Check for updates automatically” is on (General). Installing stays manual.") {
                     Button("Check for updates…") { check() }.controlSize(.small).disabled(checking)
                 }
                 SettingsRow(title: "Diagnostics", subtitle: "Copies the version, macOS, the tools found and the permissions, to paste into a bug report. It contains no personal data.") {

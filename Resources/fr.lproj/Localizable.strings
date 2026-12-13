@@ -541,11 +541,13 @@
 "Global shortcuts" = "Raccourcis globaux";
 "Click a shortcut, then press the new keys. Delete clears it, Esc cancels. They work in every app." = "Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Supprimer l’efface, Échap annule. Ils fonctionnent dans toutes les apps.";
 "Make images, videos, audio files and PDFs smaller. Everything stays on your Mac." = "Allégez images, vidéos, fichiers audio et PDF. Tout reste sur votre Mac.";
-"Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest release when you click “Check for updates…”." = "Les fichiers sont traités sur votre Mac. Le seul usage du réseau est le téléchargement d’un lien déposé sur la zone de dépôt, et la demande à GitHub de la dernière version quand vous cliquez sur « Rechercher des mises à jour… ».";
+"Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest version number once a day while “Check for updates automatically” is on, or when you click “Check for updates…”." = "Les fichiers sont traités sur votre Mac. Le seul usage du réseau est le téléchargement d’un lien déposé sur la zone de dépôt, et la demande à GitHub du dernier numéro de version une fois par jour tant que « Rechercher des mises à jour automatiquement » est activé, ou quand vous cliquez sur « Rechercher des mises à jour… ».";
 "GitHub" = "GitHub";
 "Releases" = "Versions";
 "Updates" = "Mises à jour";
-"Asks GitHub for the latest release when you click. Shrinkbox never checks by itself." = "Demande à GitHub la dernière version quand vous cliquez. Shrinkbox ne vérifie jamais de lui-même.";
+"Asks GitHub for the latest version number when you click, and once a day while “Check for updates automatically” is on (General). Installing stays manual." = "Demande à GitHub le dernier numéro de version quand vous cliquez, et une fois par jour tant que « Rechercher des mises à jour automatiquement » est activé (Général). L’installation reste manuelle.";
+"Check for updates automatically" = "Rechercher des mises à jour automatiquement";
+"Once a day, asks GitHub for the latest version number. Nothing about you is sent, and installing stays manual" = "Une fois par jour, demande à GitHub le dernier numéro de version. Rien sur vous n’est envoyé, et l’installation reste manuelle";
 "Check for updates…" = "Rechercher des mises à jour…";
 "Diagnostics" = "Diagnostic";
 "Copies the version, macOS, the tools found and the permissions, to paste into a bug report. It contains no personal data." = "Copie la version, macOS, les outils trouvés et les autorisations, à coller dans un rapport de bug. Aucune donnée personnelle.";

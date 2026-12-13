@@ -541,11 +541,13 @@
 "Global shortcuts" = "Global shortcuts";
 "Click a shortcut, then press the new keys. Delete clears it, Esc cancels. They work in every app." = "Click a shortcut, then press the new keys. Delete clears it, Esc cancels. They work in every app.";
 "Make images, videos, audio files and PDFs smaller. Everything stays on your Mac." = "Make images, videos, audio files and PDFs smaller. Everything stays on your Mac.";
-"Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest release when you click “Check for updates…”." = "Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest release when you click “Check for updates…”.";
+"Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest version number once a day while “Check for updates automatically” is on, or when you click “Check for updates…”." = "Files are processed on your Mac. The only network use is downloading a link you drop on the drop zone, and asking GitHub for the latest version number once a day while “Check for updates automatically” is on, or when you click “Check for updates…”.";
 "GitHub" = "GitHub";
 "Releases" = "Releases";
 "Updates" = "Updates";
-"Asks GitHub for the latest release when you click. Shrinkbox never checks by itself." = "Asks GitHub for the latest release when you click. Shrinkbox never checks by itself.";
+"Asks GitHub for the latest version number when you click, and once a day while “Check for updates automatically” is on (General). Installing stays manual." = "Asks GitHub for the latest version number when you click, and once a day while “Check for updates automatically” is on (General). Installing stays manual.";
+"Check for updates automatically" = "Check for updates automatically";
+"Once a day, asks GitHub for the latest version number. Nothing about you is sent, and installing stays manual" = "Once a day, asks GitHub for the latest version number. Nothing about you is sent, and installing stays manual";
 "Check for updates…" = "Check for updates…";
 "Diagnostics" = "Diagnostics";
 "Copies the version, macOS, the tools found and the permissions, to paste into a bug report. It contains no personal data." = "Copies the version, macOS, the tools found and the permissions, to paste into a bug report. It contains no personal data.";

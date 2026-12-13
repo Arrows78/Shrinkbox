@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ResultsPanel.shared.start()
         FolderWatcher.shared.start()
         ClipboardWatcher.shared.start()
+        AutoUpdater.shared.start()
         applyMenuBarIcon()
         applyDockIcon()
         PointerCursor.allowInBackground()
@@ -125,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let line = NSMenuItem(title: L("Saved %@ in this session", Files.human(saved)), action: nil, keyEquivalent: ""); line.isEnabled = false; menu.addItem(line)
         }
         menu.addItem(.separator())
+        if let version = UpdateCheck.available { add(L("Shrinkbox %@ is available", version) + "…", "arrow.down.app.fill", #selector(openReleases)) }
         add(L("Settings…"), "gearshape", #selector(openSettings), key: ",")
         add(L("Show the log"), "text.alignleft", #selector(showLog))
         let quit = NSMenuItem(title: L("Quit Shrinkbox"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"); quit.image = icon("power"); quit.target = NSApp
@@ -136,6 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Prefs.set("pauseAutomations", paused ? "true" : "false")
         OSD.show(L(paused ? "Optimisation paused" : "Optimisation resumed"), symbol: paused ? "pause.circle.fill" : "play.circle.fill")
     }
+    @objc private func openReleases() { if let u = URL(string: UpdateCheck.releasesPage) { NSWorkspace.shared.open(u) } }
     @objc private func openSettings() { SettingsWindow.show() }
     @objc private func showDropZone() { DropZone.show() }
     @objc private func clearResults() { ResultsModel.shared.clearAll() }

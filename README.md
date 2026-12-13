@@ -22,7 +22,7 @@
 **Shrinkbox** lives in the menu bar and makes your files lighter without changing how you work. Drag files onto a drop zone, copy a screenshot, or point it at a folder: each file comes back smaller in a small floating card that shows the saving and lets you undo it, crop it, convert it or fit it under a size. It works with the frameworks of macOS alone, and uses a few well-known command-line tools when you have them. Drag a HEIC onto it and get a JPEG, drop a screen recording and get a GIF or a lighter MP4.
 
 > [!NOTE]
-> Shrinkbox has no account and no analytics. Files are processed on your Mac. The only network use is downloading a link you give it, and asking GitHub for the latest release when you click *Check for updates*: see [What leaves your Mac](#-what-leaves-your-mac).
+> Shrinkbox has no account and no analytics. Files are processed on your Mac. The only network use is downloading a link you give it, and asking GitHub for the latest version number once a day (you can switch this off in Settings) or when you click *Check for updates…*: see [What leaves your Mac](#-what-leaves-your-mac).
 
 ## ✨ Features
 
@@ -274,12 +274,12 @@ Shrinkbox/
 
 ## 🌐 What leaves your Mac
 
-Nothing is sent to the author, there is no telemetry, and no feature needs an account. Two network calls, both started by you:
+Nothing is sent to the author, there is no telemetry, and no feature needs an account. Two network calls:
 
 | Feature | Sent to | What is sent |
 | --- | --- | --- |
 | A link dropped on the drop zone, or given to the command line, a shortcut or the clipboard | The address of the link | A plain download request for that file. |
-| *Check for updates…* in Settings (never automatic) | `api.github.com` | A request for the latest release of Shrinkbox. |
+| The daily update check (*Check for updates automatically*, on by default, switch it off in Settings > General) and *Check for updates…* | `api.github.com` | A request for the latest release of Shrinkbox, so only its version number comes back. Nothing about you or your files is sent. Installing stays manual. |
 
 Everything else (compression, conversion, the clipboard, the library) stays on the Mac. The MCP server speaks over standard input and output only.
 
@@ -300,7 +300,7 @@ Not done yet, or not verifiable without hardware or accounts:
 
 - **Sending**: sharing a file securely and peer to peer from a result (it needs a signalling service), and dragging all selected results at once.
 - **Sync**: settings sync through iCloud (it needs an iCloud entitlement, so a Developer ID).
-- **Distribution**: automatic update checks (there is a manual one), notarised releases, and a native review of the Spanish and German texts.
+- **Distribution**: installing updates in place (the daily check only tells you a version is out), notarised releases, and a native review of the Spanish and German texts.
 - **Formats**: animated WebP output, JPEG XL through a system encoder, OCR-based PDF text layers, and cropping PDF pages by their longest edge.
 
 ## 🙌 Contributing
