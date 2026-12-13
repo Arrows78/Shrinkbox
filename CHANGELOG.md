@@ -4,6 +4,20 @@ All notable changes to Shrinkbox are listed here, newest first. The file is gene
 from the commit messages (Conventional Commits) and the `v*` tags: do not edit it by hand. See
 `docs/RELEASING.md`. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.6.0] - 2026-12-13
+
+### Added
+
+- **updates**: Check for a new version once a day, on by default
+
+### Changed
+
+- **ui**: Add a Design system and use it for the repeated radii, type sizes and spacings
+
+### Fixed
+
+- **shortcuts**: Default to ⌃⌥⇧ so they no longer clash with Mickey's ⌃⌥⌘ shortcuts
+
 ## [0.5.1] - 2026-11-28
 
 ### Fixed
@@ -86,6 +100,7 @@ from the commit messages (Conventional Commits) and the `v*` tags: do not edit i
 
 - Initial release.
 
+[0.6.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Arrows78/Shrinkbox/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Arrows78/Shrinkbox/compare/v0.3.1...v0.4.0
