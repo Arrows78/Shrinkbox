@@ -15,6 +15,7 @@
 [![macOS](https://img.shields.io/badge/macOS-14%2B-000000?style=for-the-badge&logo=apple&logoColor=D9E0EE)](https://www.apple.com/macos/)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-AppKit-0D96F6?style=for-the-badge&logo=swift&logoColor=D9E0EE)](https://developer.apple.com/xcode/swiftui/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Arrows78/Shrinkbox/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=D9E0EE)](https://github.com/Arrows78/Shrinkbox/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-CBA6F7?style=for-the-badge&logo=opensourceinitiative&logoColor=D9E0EE)](LICENSE)
 
 </div>
 
@@ -121,14 +122,14 @@ shrinkbox settings set imageCompression 60
 
 | Shortcut | Action |
 | --- | --- |
-| `⌃⌥⌘O` | Optimise the clipboard |
-| `⌃⌥⌘A` | Optimise the clipboard aggressively |
-| `⌃⌥⌘S` | Skip the next clipboard optimisation |
-| `⌃⌥⌘X` | Stop everything and clear the results |
-| `⌃⌥⌘F` | Optimise the Finder selection |
-| `⌃⌥⌘P` | Pause or resume automatic optimisations |
-| `⌃⌥⌘C` | Clear the floating results |
-| `⌃⌥⌘D` | Show the drop zone |
+| `⌃⌥⇧O` | Optimise the clipboard |
+| `⌃⌥⇧A` | Optimise the clipboard aggressively |
+| `⌃⌥⇧S` | Skip the next clipboard optimisation |
+| `⌃⌥⇧X` | Stop everything and clear the results |
+| `⌃⌥⇧F` | Optimise the Finder selection |
+| `⌃⌥⇧P` | Pause or resume automatic optimisations |
+| `⌃⌥⇧C` | Clear the floating results |
+| `⌃⌥⇧D` | Show the drop zone |
 
 Every one can be changed, or cleared, in **Settings › Shortcuts**.
 
@@ -318,3 +319,9 @@ Issues and pull requests are welcome.
 5. Push the branch and open a pull request. Keep pull requests focused and describe user-facing behaviour changes.
 
 See the [changelog](CHANGELOG.md) for what changed in each version.
+
+## ©️ License
+
+Shrinkbox is released under the [MIT License](LICENSE).
+
+Copyright © Thomas Jost.
