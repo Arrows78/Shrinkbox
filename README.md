@@ -116,6 +116,7 @@ shrinkbox settings set imageCompression 60
 - **Services** in the Finder and other apps, and **Open with** for images, videos, audio, PDFs and folders.
 - **Global shortcuts** (remappable) and a **menu bar icon** in three styles, or none.
 - **`shrinkbox://` links** for scripts and Shortcuts.
+- **Update check**: once a day Shrinkbox asks GitHub for the latest version number and tells you when one is out (**Check for updates automatically**, on by default, off in Settings). Installing stays manual.
 - **English, French, Spanish and German**, following the macOS language (the Spanish and German texts are machine translations, not yet reviewed by a native speaker).
 
 ## ⌨️ Default shortcuts
@@ -142,7 +143,8 @@ Every one can be changed, or cleared, in **Settings › Shortcuts**.
 | --- | --- |
 | `./build.sh` | Builds `build/Shrinkbox.app` (and the Shortcuts actions), then **installs it into `/Applications`** and relaunches it. `SHRINKBOX_NO_INSTALL=1` skips the install (CI does too), `SHRINKBOX_UNIVERSAL=1` builds for Apple Silicon and Intel, `SHRINKBOX_SIGN_IDENTITY` picks the signing identity. |
 | `./install.sh` | Builds, installs into `/Applications` and relaunches. `--no-launch` skips the relaunch, `--no-build` installs the existing build. |
-| `./scripts/ci.sh` | Runs the release tool tests, the release files check, the translations check, the build and the self-test in English, French, Spanish and German: the same checks as CI. |
+| `swift test` | The Swift Testing suite (`Tests/ShrinkboxTests`): pipeline parsing, levels, crops, templates, the quantizer, the settings catalogue, shortcuts, the command-line parser, the update check. |
+| `./scripts/ci.sh` | Runs the release tool tests, the release files check, the translations check, `swift test`, the build and the self-test in English, French, Spanish and German: the same checks as CI. |
 | `python3 scripts/check_l10n.py` | Fails when an English text has no French, Spanish or German translation. |
 | `python3 scripts/gen_lproj.py` | Rebuilds the Spanish and German strings from `scripts/data/translations.tsv`, refusing missing keys and changed placeholders. |
 | `scripts/make_signing_identity.sh` | Creates a self-signed `Shrinkbox Local Signing` certificate in your login keychain so rebuilds keep their permissions (asks for your password; not a Developer ID). |
@@ -188,7 +190,8 @@ Shrinkbox works without any of them. It uses them when they are installed, from 
 
 | Area | Technologies |
 | --- | --- |
-| Language | Swift (Swift Package, no Xcode project), no third-party dependency |
+| Language | Swift 6 (language mode 6, strict concurrency; Swift Package, no Xcode project), no third-party dependency |
+| Tests | Swift Testing for the pure logic, plus the `--selftest` run for the engines |
 | User interface | SwiftUI (cards, settings, batch window), AppKit (borderless non-activating panels, drag monitors) |
 | Images | ImageIO, Core Graphics, Vision (smart crop), a median-cut palette quantiser |
 | Video and audio | AVFoundation (asset reader and writer, composition for speed changes), AudioToolbox |
@@ -238,7 +241,8 @@ A local build always ends with the app in `/Applications`, replacing the previou
 
 ```text
 Shrinkbox/
-├── Package.swift          # Swift Package, one executable target, no dependency
+├── Package.swift          # Swift Package (tools 6.0, Swift 6 mode), the app target and its test target, no dependency
+├── Tests/ShrinkboxTests/  # Swift Testing suites (`swift test`)
 ├── build.sh               # Builds and signs build/Shrinkbox.app, installs it into /Applications
 ├── install.sh             # Builds, installs into /Applications, relaunches
 ├── Resources/             # Info.plist (services, URL scheme), app icon and its generator, en, fr, es and de .lproj
@@ -266,7 +270,8 @@ Shrinkbox/
     ├── SettingsExtras.swift               # Permissions, update check, diagnostics
     ├── CLI.swift, MCP.swift, Reference    # Command line, MCP server, pipeline guide
     ├── Hotkeys.swift, Clipboard.swift     # Global shortcuts and their recorder; pasteboard helpers
-    ├── L10n.swift                         # L() helper for text built in code
+    ├── L10n.swift, DesignSystem.swift     # L() helper for text built in code; design tokens (radii, type, spacing)
+    ├── QueueBound.swift                   # The one wrapper that hands AVFoundation objects to their queue
     └── SelfTest.swift                     # Behind --selftest
 ```
 
@@ -308,7 +313,7 @@ Not done yet, or not verifiable without hardware or accounts:
 Issues and pull requests are welcome.
 
 1. Fork the repository and create a branch.
-2. Make your change; extend the self-test in `Sources/Shrinkbox/SelfTest.swift` for anything testable without a screen, and add French strings for new texts.
+2. Make your change; add a Swift Testing test in `Tests/ShrinkboxTests` for pure logic (and extend `Sources/Shrinkbox/SelfTest.swift` for what needs files), keep the build free of Swift 6 concurrency warnings, and add French strings for new texts (then Spanish and German in `scripts/data/translations.tsv`, and run `scripts/gen_lproj.py`).
 3. Run the checks:
 
    ```bash
