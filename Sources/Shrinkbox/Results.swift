@@ -111,7 +111,8 @@ final class ResultsModel: ObservableObject {
                     item.state = .running(0)
                     var ctx = RunContext(source: source); ctx.counter = i + 1
                     ctx.progress = { p in Task { @MainActor in if case .running = item.state { item.state = .running(p) } } }
-                    let o = try await Optimiser.gated(kind) { try await Runner.run(url, pipeline, context: ctx) }
+                    let frozen = ctx
+                    let o = try await Optimiser.gated(kind) { try await Runner.run(url, pipeline, context: frozen) }
                     Protection.shared.mark(o.output)
                     item.outcome = o
                     item.state = .done
@@ -128,20 +129,26 @@ final class ResultsModel: ObservableObject {
     /// Like `enqueuePipeline`, for results that go to the clipboard: the cards are returned and `done` runs when all have finished.
     @discardableResult
     func enqueuePipelineItems(_ urls: [URL], pipeline: Pipeline, source: PipelineSource, clipboard: Bool, done: @escaping @MainActor ([ResultItem]) -> Void) -> [ResultItem] {
-        var created: [ResultItem] = []
-        for (i, url) in urls.enumerated() {
+        // The cards first, so that the tasks below can all see the complete list.
+        var cards: [(url: URL, kind: MediaKind, item: ResultItem)] = []
+        for url in urls {
             guard let kind = Media.kind(of: url) else { continue }
             let item = ResultItem(file: url, kind: kind, source: source)
             item.isClipboard = clipboard
-            items.append(item); created.append(item)
+            items.append(item); cards.append((url, kind, item))
             Thumbnails.make(for: url, kind: kind) { [weak item] image in item?.thumbnail = image }
+        }
+        let created = cards.map(\.item)
+        for (i, card) in cards.enumerated() {
+            let (url, kind, item) = card
             item.task = Task { [weak self, weak item] in
                 guard let item else { return }
                 do {
                     item.state = .running(0)
                     var ctx = RunContext(source: source); ctx.counter = i + 1; ctx.forceTemporary = clipboard
                     ctx.progress = { p in Task { @MainActor in if case .running = item.state { item.state = .running(p) } } }
-                    let o = try await Optimiser.gated(kind) { try await Runner.run(url, pipeline, context: ctx) }
+                    let frozen = ctx
+                    let o = try await Optimiser.gated(kind) { try await Runner.run(url, pipeline, context: frozen) }
                     Protection.shared.mark(o.output)
                     item.outcome = o
                     item.state = .done
@@ -210,7 +217,8 @@ final class ResultsModel: ObservableObject {
                 var ctx = RunContext(source: item.source)
                 ctx.forceTemporary = item.isClipboard
                 ctx.progress = { p in Task { @MainActor in if case .running = item.state { item.state = .running(p) } } }
-                let o = try await Optimiser.gated(item.kind) { try await Runner.run(item.file, Pipeline(steps: steps), context: ctx) }
+                let frozen = ctx
+                    let o = try await Optimiser.gated(item.kind) { try await Runner.run(item.file, Pipeline(steps: steps), context: frozen) }
                 Protection.shared.mark(o.output)
                 item.outcome = o
                 item.state = .done

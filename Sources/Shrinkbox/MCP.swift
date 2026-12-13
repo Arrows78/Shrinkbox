@@ -7,9 +7,9 @@ enum MCPServer {
         ["name": name, "description": description, "inputSchema": ["type": "object", "properties": properties, "required": required] as [String: Any]]
     }
 
-    static let pathsProperty: [String: Any] = ["type": "array", "items": ["type": "string"], "description": "Files or folders"]
+    static var pathsProperty: [String: Any] { ["type": "array", "items": ["type": "string"], "description": "Files or folders"] }
 
-    static let tools: [[String: Any]] = [
+    static var tools: [[String: Any]] { [
         tool("optimise_files", "Make images, videos, PDFs and audio files smaller. Replaces the originals unless `output` is given.",
              ["paths": pathsProperty, "compression": ["type": "string", "description": "adaptive, lossless, fast, smaller or 5-100 (higher is smaller)"], "output": ["type": "string", "description": "Output path template, for example ~/Desktop/%f-small.%e"], "recursive": ["type": "boolean"]], required: ["paths"]),
         tool("crop_files", "Crop and resize images, videos and PDFs to a size (1200x630, 1920) or a ratio (16:9).",
@@ -27,7 +27,7 @@ enum MCPServer {
         tool("get_settings", "Read every setting with its current value and allowed values."),
         tool("set_setting", "Change one setting.", ["key": ["type": "string"], "value": ["type": "string"]], required: ["key", "value"]),
         tool("available_tools", "Which optional command-line tools are installed and what each one adds."),
-    ]
+    ] }
 
     /// Tools that change files or settings.
     static let changing: Set<String> = ["optimise_files", "crop_files", "downscale_files", "convert_files", "strip_metadata", "run_pipeline", "save_pipeline", "set_setting"]
@@ -117,7 +117,7 @@ enum MCPServer {
     }
 
     /// The response for one request, nil for a notification (no `id`).
-    static func handle(_ req: [String: Any], call: ([String: Any]) -> (ok: Bool, text: String)) -> [String: Any]? {
+    static func handle(_ req: [String: Any], call: @Sendable ([String: Any]) async -> (ok: Bool, text: String)) async -> [String: Any]? {
         guard let method = req["method"] as? String, let id = req["id"] else { return nil }
         func ok(_ r: [String: Any]) -> [String: Any] { ["jsonrpc": "2.0", "id": id, "result": r] }
         switch method {
@@ -131,27 +131,18 @@ enum MCPServer {
             guard let name = p["name"] as? String, tools.contains(where: { $0["name"] as? String == name }) else {
                 return ["jsonrpc": "2.0", "id": id, "error": ["code": -32602, "message": "Unknown tool"]]
             }
-            let r = call(["name": name, "arguments": p["arguments"] as? [String: Any] ?? [:]])
+            let r = await call(["name": name, "arguments": p["arguments"] as? [String: Any] ?? [:]])
             return ok(["content": [["type": "text", "text": r.text]], "isError": !r.ok])
         default: return ["jsonrpc": "2.0", "id": id, "error": ["code": -32601, "message": "Method not found"]]
         }
     }
 
     /// Reads requests on stdin until it closes. Nothing else may ever be written to stdout.
-    static func run() {
+    static func run() async {
         AppBundle.shareSettingsWithApp()
         while let line = readLine(strippingNewline: true) {
             guard !line.isEmpty, let obj = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any] else { continue }
-            let resp = handle(obj) { request in
-                let box = ResultBox()
-                let sem = DispatchSemaphore(value: 0)
-                Task.detached {
-                    let r = await call(request["name"] as? String ?? "", request["arguments"] as? [String: Any] ?? [:])
-                    box.value = r; sem.signal()
-                }
-                sem.wait()
-                return box.value
-            }
+            let resp = await handle(obj) { request in await call(request["name"] as? String ?? "", request["arguments"] as? [String: Any] ?? [:]) }
             if let resp, let data = try? JSONSerialization.data(withJSONObject: resp), let s = String(data: data, encoding: .utf8) { print(s); fflush(stdout) }
         }
     }
@@ -161,8 +152,4 @@ enum MCPServer {
         let d = (try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys])) ?? Data()
         return String(decoding: d, as: UTF8.self)
     }
-}
-
-private final class ResultBox: @unchecked Sendable {
-    var value: (ok: Bool, text: String) = (false, "")
 }

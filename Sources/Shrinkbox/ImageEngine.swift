@@ -328,14 +328,12 @@ enum ImageEngine {
             kept.append((frame, d))
         }
         guard !kept.isEmpty, let dest = CGImageDestinationCreateWithURL(out as CFURL, "com.compuserve.gif" as CFString, kept.count, nil) else { throw ShrinkError.failed(L("Cannot write the GIF")) }
-        CGImageDestinationSetProperties(dest, [kGIFFileProperties: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
-        for (img, d) in kept { CGImageDestinationAddImage(dest, img, [kGIFFileProperties2: [kCGImagePropertyGIFDelayTime: max(0.02, d)]] as CFDictionary) }
+        CGImageDestinationSetProperties(dest, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+        for (img, d) in kept { CGImageDestinationAddImage(dest, img, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: max(0.02, d)]] as CFDictionary) }
         guard CGImageDestinationFinalize(dest) else { throw ShrinkError.failed(L("Cannot write the GIF")) }
         return out
     }
 
-    private static let kGIFFileProperties = kCGImagePropertyGIFDictionary
-    private static let kGIFFileProperties2 = kCGImagePropertyGIFDictionary
 
     static func delay(_ source: CGImageSource, _ index: Int) -> Double {
         let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]

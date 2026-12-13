@@ -106,7 +106,9 @@ enum AudioEngine {
         let seconds = max(0.1, CMTimeGetSeconds(outDuration))
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             let queue = DispatchQueue(label: "shrinkbox.audio")
+            let bound = QueueBound((input: input, output: output, writer: writer))
             input.requestMediaDataWhenReady(on: queue) {
+                let (input, output, writer) = bound.value
                 while input.isReadyForMoreMediaData {
                     if let sample = output.copyNextSampleBuffer() {
                         progress?(min(1, CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sample)) / seconds))
@@ -114,6 +116,7 @@ enum AudioEngine {
                     } else {
                         input.markAsFinished()
                         writer.finishWriting {
+                            let writer = bound.value.writer
                             if writer.status == .completed { c.resume() }
                             else { c.resume(throwing: ShrinkError.failed(writer.error?.localizedDescription ?? L("Cannot encode the audio"))) }
                         }

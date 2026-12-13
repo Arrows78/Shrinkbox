@@ -1,4 +1,5 @@
 import AppKit
+import os
 import CoreServices
 import ImageIO
 import AVFoundation
@@ -224,4 +225,7 @@ final class ClipboardWatcher {
     }
 }
 
-private final class SizeBox: @unchecked Sendable { var value: (Int, Int)? }
+private final class SizeBox: Sendable {
+    private let size = OSAllocatedUnfairLock<(Int, Int)?>(initialState: nil)
+    var value: (Int, Int)? { get { size.withLock { $0 } } set { size.withLock { $0 = newValue } } }
+}

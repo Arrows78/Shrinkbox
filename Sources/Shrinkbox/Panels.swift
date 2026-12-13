@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import os
 import UniformTypeIdentifiers
 
 /// A borderless panel that never takes focus from the app in front.
@@ -145,7 +146,7 @@ private struct KindsRow: View {
                     .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true).delay(Double(index) * 0.12), value: lift)
             }
         }
-        .onChange(of: active) { on in lift = on }
+        .onChange(of: active) { _, on in lift = on }
         .onAppear { lift = active }
     }
 }
@@ -249,10 +250,10 @@ enum DropZone {
         }
     }
 
-    private final class Box: @unchecked Sendable {
-        private var list: [URL] = []; private let lock = NSLock()
-        func add(_ u: URL) { lock.lock(); list.append(u); lock.unlock() }
-        var urls: [URL] { lock.lock(); defer { lock.unlock() }; return list }
+    private final class Box: Sendable {
+        private let list = OSAllocatedUnfairLock<[URL]>(initialState: [])
+        func add(_ u: URL) { list.withLock { $0.append(u) } }
+        var urls: [URL] { list.withLock { $0 } }
     }
 
     // MARK: Showing while dragging

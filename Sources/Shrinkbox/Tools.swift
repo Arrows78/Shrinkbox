@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Optional command-line tools that go further than macOS itself. Shrinkbox works without any of them and uses
 /// them when they are installed (Homebrew, or a `bin` folder in its Application Support folder).
@@ -36,8 +37,7 @@ enum Tool: String, CaseIterable, Sendable {
 }
 
 enum Tools {
-    nonisolated(unsafe) private static var cache: [String: URL?] = [:]
-    private static let lock = NSLock()
+    private static let cache = OSAllocatedUnfairLock<[String: URL?]>(initialState: [:])
 
     static var searchPaths: [String] {
         var paths: [String] = []
@@ -48,15 +48,16 @@ enum Tools {
     }
 
     static func locate(_ name: String) -> URL? {
-        lock.lock(); defer { lock.unlock() }
-        if let hit = cache[name] { return hit }
-        let found = searchPaths.map { URL(fileURLWithPath: $0).appendingPathComponent(name) }
-            .first { FileManager.default.isExecutableFile(atPath: $0.path) }
-        cache[name] = found
-        return found
+        cache.withLock { cache in
+            if let hit = cache[name] { return hit }
+            let found = searchPaths.map { URL(fileURLWithPath: $0).appendingPathComponent(name) }
+                .first { FileManager.default.isExecutableFile(atPath: $0.path) }
+            cache[name] = found
+            return found
+        }
     }
 
-    static func resetCache() { lock.lock(); cache = [:]; lock.unlock() }
+    static func resetCache() { cache.withLock { $0 = [:] } }
 
     static func require(_ tool: Tool, for why: String) throws -> URL {
         guard let url = tool.url else { throw ShrinkError.missingTool(tool.rawValue, why) }
@@ -111,9 +112,8 @@ enum Run {
     }
 }
 
-private final class DataBox: @unchecked Sendable {
-    private var data = Data()
-    private let lock = NSLock()
-    func append(_ d: Data) { lock.lock(); data.append(d); lock.unlock() }
-    var string: String { lock.lock(); defer { lock.unlock() }; return String(decoding: data, as: UTF8.self) }
+private final class DataBox: Sendable {
+    private let data = OSAllocatedUnfairLock(initialState: Data())
+    func append(_ d: Data) { data.withLock { $0.append(d) } }
+    var string: String { data.withLock { String(decoding: $0, as: UTF8.self) } }
 }

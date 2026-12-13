@@ -21,7 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         PointerCursor.allowInBackground()
         registerHotkeys()
         setupDragMonitors()
-        NotificationCenter.default.addObserver(forName: .settingsChanged, object: nil, queue: .main) { n in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.applyMenuBarIcon(); (NSApp.delegate as? AppDelegate)?.applyDockIcon(); if (n.object as? String) == "triggerKeys" { ResultKeys.shared.reload() } } }
+        NotificationCenter.default.addObserver(forName: .settingsChanged, object: nil, queue: .main) { n in
+            let key = n.object as? String
+            MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.applyMenuBarIcon(); (NSApp.delegate as? AppDelegate)?.applyDockIcon(); if key == "triggerKeys" { ResultKeys.shared.reload() } }
+        }
         NotificationCenter.default.addObserver(forName: .hotkeysChanged, object: nil, queue: .main) { _ in MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.registerHotkeys() } }
         DistributedNotificationCenter.default().addObserver(forName: .clearResults, object: nil, queue: .main) { _ in MainActor.assumeIsolated { ResultsModel.shared.clearAll() } }
         // Old working files go after a few days.

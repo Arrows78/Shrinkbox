@@ -100,7 +100,7 @@ enum VideoEngine {
 
         // HDR (HLG or PQ): an 8-bit read without colour tags gives dull, wrong colours. Either the composition
         // declares BT.709, and the system tone-maps, or the 10-bit BT.2020 signal is kept as HEVC Main 10.
-        let isHDR = vTrack.hasMediaCharacteristic(.containsHDRVideo)
+        let isHDR = ((try? await vTrack.load(.mediaCharacteristics)) ?? []).contains(.containsHDRVideo)
         let keepHDR = isHDR && !job.convertHDRToSDR
         let videoComp = AVMutableVideoComposition()
         if isHDR {
@@ -203,7 +203,9 @@ enum VideoEngine {
                 func feed(_ output: AVAssetReaderOutput, _ input: AVAssetWriterInput, label: String, reportsProgress: Bool) {
                     group.enter()
                     let queue = DispatchQueue(label: "shrinkbox.\(label)")
+                    let bound = QueueBound((input: input, output: output))
                     input.requestMediaDataWhenReady(on: queue) {
+                        let (input, output) = bound.value
                         while input.isReadyForMoreMediaData {
                             if pump.cancelled { input.markAsFinished(); group.leave(); return }
                             if let sample = output.copyNextSampleBuffer() {
@@ -215,10 +217,13 @@ enum VideoEngine {
                 }
                 feed(video.0, video.1, label: "video", reportsProgress: true)
                 if let a = audio { feed(a.0, a.1, label: "audio", reportsProgress: false) }
+                let files = QueueBound((reader: reader, writer: writer))
                 group.notify(queue: .global()) {
+                    let (reader, writer) = files.value
                     if pump.cancelled { writer.cancelWriting(); c.resume(throwing: ShrinkError.cancelled); return }
                     if reader.status == .failed { writer.cancelWriting(); c.resume(throwing: ShrinkError.failed(reader.error?.localizedDescription ?? L("Cannot read the video"))); return }
                     writer.finishWriting {
+                        let writer = files.value.writer
                         if writer.status == .completed { progress?(1); c.resume() }
                         else { c.resume(throwing: ShrinkError.failed(writer.error?.localizedDescription ?? L("Cannot encode the video"))) }
                     }
@@ -366,7 +371,8 @@ enum VideoEngine {
     }
 }
 
-/// Lets a cancelled task stop the reader and the writer loops.
+/// Lets a cancelled task stop the reader and the writer loops. The flag is behind a lock, and AVAssetReader.cancelReading()
+/// may be called from any thread, so this is the one other place that states Sendable by hand.
 private final class Pump: @unchecked Sendable {
     private let reader: AVAssetReader
     private let writer: AVAssetWriter

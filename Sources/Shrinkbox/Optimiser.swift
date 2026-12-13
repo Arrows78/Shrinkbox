@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Limits how many files of a kind are processed at once: a video takes the whole media engine, an image does not.
 actor Gate {
@@ -15,11 +16,10 @@ actor Gate {
 }
 
 /// Remembers what Shrinkbox itself has just written, so a watched folder or the clipboard does not optimise a result again.
-final class Protection: @unchecked Sendable {
+final class Protection: Sendable {
     static let shared = Protection()
-    private var written: [String: Date] = [:]
-    private var signatures: Set<String> = []
-    private let lock = NSLock()
+    private struct State { var written: [String: Date] = [:]; var signatures: Set<String> = [] }
+    private let state = OSAllocatedUnfairLock(initialState: State())
 
     private func signature(_ url: URL) -> String {
         let a = try? FileManager.default.attributesOfItem(atPath: url.path)
@@ -30,17 +30,21 @@ final class Protection: @unchecked Sendable {
 
     /// A file Shrinkbox produced or left as it was: it is not processed again while its size and date are the same.
     func mark(_ url: URL) {
-        lock.lock(); defer { lock.unlock() }
-        written[url.path] = Date()
-        signatures.insert(signature(url))
-        if signatures.count > 5000 { signatures.removeAll(); written.removeAll() }
+        let sig = signature(url)
+        state.withLock { s in
+            s.written[url.path] = Date()
+            s.signatures.insert(sig)
+            if s.signatures.count > 5000 { s.signatures.removeAll(); s.written.removeAll() }
+        }
     }
 
     func isProtected(_ url: URL) -> Bool {
-        lock.lock(); defer { lock.unlock() }
         let window = Double(Prefs.int("optimisedFileProtectionMs")) / 1000
-        if let d = written[url.path], Date().timeIntervalSince(d) < window { return true }
-        return signatures.contains(signature(url))
+        let sig = signature(url)
+        return state.withLock { s in
+            if let d = s.written[url.path], Date().timeIntervalSince(d) < window { return true }
+            return s.signatures.contains(sig)
+        }
     }
 }
 
@@ -48,7 +52,7 @@ enum Optimiser {
     private static let gates: [MediaKind: Gate] = [.image: Gate(4), .pdf: Gate(2), .audio: Gate(2), .video: Gate(1)]
 
     /// Runs `work` once the engine of that kind has room, like `run` does: many files at once must not all encode together.
-    static func gated<T>(_ kind: MediaKind, _ work: () async throws -> T) async throws -> T {
+    static func gated<T: Sendable>(_ kind: MediaKind, _ work: @Sendable () async throws -> T) async throws -> T {
         let gate = gates[kind]!
         await gate.acquire()
         defer { Task { await gate.release() } }

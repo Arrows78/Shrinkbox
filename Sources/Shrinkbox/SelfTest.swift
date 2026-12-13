@@ -139,9 +139,6 @@ enum SelfTest {
             return examples.allSatisfy { (try? PipelineParser.parse($0)) != nil }
         }())
         check("mcp: tools are described", MCPServer.tools.count >= 10 && MCPServer.tools.allSatisfy { ($0["description"] as? String)?.isEmpty == false })
-        let list = MCPServer.handle(["jsonrpc": "2.0", "id": 1, "method": "tools/list"]) { _ in (true, "") }
-        check("mcp: tools/list answers", ((list?["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.isEmpty == false)
-        check("mcp: notifications get no answer", MCPServer.handle(["jsonrpc": "2.0", "method": "notifications/initialized"]) { _ in (true, "") } == nil)
         check("mcp: changing tools are the ones that write", MCPServer.changing.isSuperset(of: ["optimise_files", "set_setting", "save_pipeline", "run_pipeline"]) && !MCPServer.changing.contains("get_settings"))
         check("mcp: script steps are spotted", MCPServer.scriptStep(in: (try? PipelineParser.parse("optimise -> runScript(code: \"true\")"))!) != nil && MCPServer.scriptStep(in: (try? PipelineParser.parse("optimise"))!) == nil)
         check("audio bitrate: snapped and never raised", AudioEngine.bitrate(for: .value(100), source: 64, factor: nil, explicit: nil) <= 64 && AudioEngine.bitrates.contains(AudioEngine.bitrate(for: .value(40), source: 320, factor: nil, explicit: nil)) && AudioEngine.bitrate(for: .value(50), source: nil, factor: nil, explicit: 128) == 128)
@@ -212,6 +209,9 @@ enum SelfTest {
     // MARK: Engines
 
     static func engines(in dir: URL) async {
+        let list = await MCPServer.handle(["jsonrpc": "2.0", "id": 1, "method": "tools/list"]) { _ in (true, "") }
+        check("mcp: tools/list answers", ((list?["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.isEmpty == false)
+        check("mcp: notifications get no answer", await MCPServer.handle(["jsonrpc": "2.0", "method": "notifications/initialized"]) { _ in (true, "") } == nil)
         // Images
         let photo = dir.appendingPathComponent("photo.jpg")
         write(makeImage(2400, 1600), type: "public.jpeg", to: photo, quality: 0.98)
@@ -315,18 +315,18 @@ enum SelfTest {
             let src = dir.appendingPathComponent("for-shortcut.png")
             write(makeNoisyImage(900, 600), type: "public.png", to: src)
             let before = Files.size(src)
-            var intent = OptimiseFilesIntent()
+            let intent = OptimiseFilesIntent()
             intent.files = [IntentFile(fileURL: src, filename: src.lastPathComponent)]
             intent.compression = 60
             _ = try await intent.perform()
             let results = try await ShortcutRunner.run(intent.files, steps: [ShortcutRunner.optimise(compression: 60, aggressive: false)])
             check("shortcuts: an action returns a smaller file", results.count == 1 && (results[0].fileURL.map { Files.size($0) < before } ?? false))
             check("shortcuts: the file given is left alone", Files.size(src) == before && FileManager.default.fileExists(atPath: src.path))
-            var bad = OptimiseFilesIntent(); bad.files = intent.files; bad.compression = 1
+            let bad = OptimiseFilesIntent(); bad.files = intent.files; bad.compression = 1
             var refused = false
             do { _ = try await bad.perform() } catch { refused = true }
             check("shortcuts: an invalid compression is refused", refused)
-            var script = RunPipelineIntent(); script.files = intent.files; script.pipeline = "runScript(code: \"echo hi\")"
+            let script = RunPipelineIntent(); script.files = intent.files; script.pipeline = "runScript(code: \"echo hi\")"
             let scriptsWere = Prefs.bool("mcpAllowScriptSteps"); Prefs.set("mcpAllowScriptSteps", "false")
             var guarded = false
             do { _ = try await script.perform() } catch { guarded = true }
@@ -471,7 +471,7 @@ enum SelfTest {
             // Folder collection and protection
             _ = fresh("coll1.jpg"); _ = fresh("coll2.png")
             try? "x".write(to: work.appendingPathComponent("note.txt"), atomically: true, encoding: .utf8)
-            let sub = work.appendingPathComponent("sub"); try? FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true); _ = write(makeImage(50, 50), type: "public.jpeg", to: sub.appendingPathComponent("deep.jpg"))
+            let sub = work.appendingPathComponent("sub"); try? FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true); write(makeImage(50, 50), type: "public.jpeg", to: sub.appendingPathComponent("deep.jpg"))
             let flat = Media.collect([work], recursive: false).map(\.lastPathComponent), deep = Media.collect([work], recursive: true).map(\.lastPathComponent)
             check("collect: folders, with and without recursion", flat.contains("coll1.jpg") && !flat.contains("deep.jpg") && deep.contains("deep.jpg") && !deep.contains("note.txt"))
             check("collect: type filters", Media.collect([work], recursive: false, kinds: [.image], extensions: ["png"]).allSatisfy { $0.pathExtension == "png" })

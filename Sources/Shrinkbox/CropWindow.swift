@@ -172,7 +172,7 @@ struct CropView: View {
             VStack(spacing: 10) {
                 PreviewBox(model: model)
                 if model.item.kind == .video {
-                    HStack { Image(systemName: "film").foregroundStyle(CardStyle.dim); Slider(value: $model.frame, in: 0...1).onChange(of: model.frame) { _ in model.loadPreview() } }
+                    HStack { Image(systemName: "film").foregroundStyle(CardStyle.dim); Slider(value: $model.frame, in: 0...1).onChange(of: model.frame) { model.loadPreview() } }
                         .help(L("Choose the video frame used for the crop preview"))
                 }
                 Text(verbatim: sizeLine).font(.system(size: 11, design: .rounded)).foregroundStyle(CardStyle.dim).monospacedDigit()
@@ -209,10 +209,10 @@ struct CropView: View {
     private var sizeFields: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                TextField("Width", text: $model.width).textFieldStyle(.roundedBorder).onChange(of: model.width) { _ in model.widthChanged() }
+                TextField("Width", text: $model.width).textFieldStyle(.roundedBorder).onChange(of: model.width) { model.widthChanged() }
                 Button { model.lockAspect.toggle() } label: { Image(systemName: model.lockAspect ? "lock.fill" : "lock.open") }.buttonStyle(.plain).disabled(model.longEdge)
                     .help(L(model.lockAspect ? "Aspect ratio locked, click to unlock" : "Aspect ratio unlocked, click to lock"))
-                TextField("Height", text: $model.height).textFieldStyle(.roundedBorder).disabled(model.longEdge).onChange(of: model.height) { _ in model.heightChanged() }
+                TextField("Height", text: $model.height).textFieldStyle(.roundedBorder).disabled(model.longEdge).onChange(of: model.height) { model.heightChanged() }
             }
             Toggle("Resize over long edge", isOn: $model.longEdge).toggleStyle(.switch).controlSize(.small)
                 .help(L("Resize images until the longest edge is equal or lower than the specified size."))

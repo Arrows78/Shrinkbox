@@ -80,7 +80,7 @@ enum CLI {
         case "pipeline": return await PipelineCLI.run(rest)
         case "settings": return SettingsCLI.run(rest)
         case "logs": print(Log.read()); return 0
-        case "mcp": MCPServer.run(); return 0
+        case "mcp": await MCPServer.run(); return 0
         default: fputs("unknown command\n", stderr); return 64
         }
     }

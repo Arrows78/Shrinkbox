@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// One setting: where it lives, what it is, and how it is shown. The same table feeds the settings window,
 /// the `settings` command of the CLI and the agents' tools.
@@ -176,10 +177,12 @@ enum Prefs {
     }()
 
     static let byKey: [String: Pref] = Dictionary(uniqueKeysWithValues: all.map { ($0.key, $0) })
-    nonisolated(unsafe) private static var store: UserDefaults = .standard
+    // UserDefaults is documented as thread-safe, but is not marked Sendable: the lock only guards which store is current.
+    private static let storage = OSAllocatedUnfairLock<UserDefaults>(uncheckedState: .standard)
+    private static var store: UserDefaults { storage.withLockUnchecked { $0 } }
 
     /// A test or a tool can point settings at another store.
-    static func use(_ defaults: UserDefaults) { store = defaults }
+    static func use(_ defaults: UserDefaults) { storage.withLockUnchecked { $0 = defaults } }
 
     static func string(_ key: String) -> String {
         if let pref = byKey[key], case .bool = pref.kind, store.object(forKey: key) != nil { return bool(key) ? "true" : "false" }
