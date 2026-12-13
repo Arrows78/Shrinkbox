@@ -74,7 +74,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
     }
 
     var defaultCombo: KeyCombo {
-        let m = UInt32(controlKey | optionKey | cmdKey)
+        let m = UInt32(controlKey | optionKey | shiftKey)
         switch self {
         case .optimiseClipboard: return KeyCombo(keyCode: UInt32(kVK_ANSI_O), modifiers: m, label: "O")
         case .optimiseClipboardAggressively: return KeyCombo(keyCode: UInt32(kVK_ANSI_A), modifiers: m, label: "A")
